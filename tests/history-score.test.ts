@@ -73,6 +73,15 @@ it('requires a matching anchor and new side, counts each label once and separate
     recall: 0.25,
     duplicates: 1,
     unsupportedAnchors: 3,
+    diagnosisMatches: 5,
+    diagnosedTargets: 2,
+    diagnosisAccuracy: 5 / 6,
+    diagnosisRecall: 2 / 4,
+    fileMatches: 4,
+    lineMatches: 2,
+    fileAccuracy: 4 / 5,
+    lineAccuracy: 2 / 5,
+    unmatched: { verifiedNovel: 0, unsupported: 0, invalid: 0, unclassified: 1 },
     controlRuns: 2,
     controlAlerts: 1,
     reviewedFiles: 21,
@@ -85,6 +94,45 @@ it('requires a matching anchor and new side, counts each label once and separate
     outputTokens: 6,
     costUsd: 1.5,
   });
+});
+
+it('separates off-target evidence from location rejections without changing strict scores', () => {
+  const rows = baseline();
+  const finding = { id: null, file: 'src/action/output.ts', line: null, side: null };
+  rows[2].findings = [
+    {
+      ...finding,
+      assessment: { kind: 'verifiedNovel', evidence: 'Independent probe reproduced the issue.' },
+    },
+    { ...finding, assessment: { kind: 'unsupported', evidence: 'No path from the input.' } },
+    { ...finding, assessment: { kind: 'invalid', evidence: 'Guard rejects this input.' } },
+    finding,
+  ];
+  rows[2].rejections = 2;
+  expect(JSON.parse(run(rows).stdout)).toMatchObject({
+    falsePositives: 4,
+    falseNegatives: 4,
+    rejections: 2,
+    diagnosisAccuracy: 0,
+    diagnosisRecall: 0,
+    fileAccuracy: null,
+    lineAccuracy: null,
+    unmatched: { verifiedNovel: 1, unsupported: 1, invalid: 1, unclassified: 1 },
+  });
+});
+
+it.each([
+  { id: 'summary-size', kind: 'verifiedNovel', evidence: 'Same issue as the label' },
+  { id: null, kind: 'verifiedNovel', evidence: '   ' },
+  { id: null, kind: 'guess', evidence: 'No independent assessment' },
+])('rejects contradictory or unsubstantiated assessments %#', ({ id, kind, evidence }) => {
+  const rows = baseline();
+  rows[2].findings = [
+    { id, file: 'src/action/output.ts', line: 9, side: 'new', assessment: { kind, evidence } },
+  ];
+  const result = run(rows);
+  expect(result.status).not.toBe(0);
+  expect(result.stdout).toBe('');
 });
 
 it('keeps failed attempts visible without scoring them or assuming zero billing', () => {
@@ -158,10 +206,17 @@ it('pairs by PR and repeat while keeping all attempts in the individual results'
   const result = run(before, 'development', after);
   expect(JSON.parse(result.stdout)).toMatchObject({
     baseline: { completed: 5, falseNegatives: 3, costUsd: null },
-    candidate: { completed: 5, truePositives: 1, costUsd: null },
+    candidate: { completed: 5, truePositives: 1, diagnosisMatches: 1, costUsd: null },
     paired: {
       baseline: { completed: 4, falseNegatives: 2, meanMs: 1.5, costUsd: 1 },
-      candidate: { completed: 4, truePositives: 0, falseNegatives: 2, meanMs: 1.5, costUsd: 1 },
+      candidate: {
+        completed: 4,
+        truePositives: 0,
+        diagnosisMatches: 0,
+        falseNegatives: 2,
+        meanMs: 1.5,
+        costUsd: 1,
+      },
     },
   });
   after[3].reviewedFiles = 1000;
@@ -175,6 +230,10 @@ it('leaves rates and measurements unavailable when there are no completed pairs'
     completionRate: null,
     precision: null,
     recall: null,
+    diagnosisAccuracy: null,
+    diagnosisRecall: null,
+    fileAccuracy: null,
+    lineAccuracy: null,
     meanMs: null,
     costUsd: null,
   };

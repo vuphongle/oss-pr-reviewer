@@ -14,12 +14,17 @@ export function renderMarkdown(data: ReviewReportData): string {
       : '';
 
   const rejected = data.rejectedFindings ?? [];
+  const severe = countFindings(rejected.map(({ finding }) => finding));
+  const locationWarning =
+    severe.critical || severe.high
+      ? `\n> [!WARNING]\n> The provider reported ${severe.critical} critical and ${severe.high} high findings with unsupported locations. Check these manually. The risk rating excludes them.\n`
+      : '';
   const rejectionNotice = rejected.length
-    ? `\n> [!WARNING]\n> ${rejected.length} provider finding(s) were excluded because their locations could not be supported by the supplied batch. Location checks do not verify the correctness of retained findings.\n\n## Rejected Findings\n\n${rejected.map(({ finding, reason }) => `- \`${finding.file}\`${finding.line === null ? '' : `:${finding.line}`}: ${reason}`).join('\n')}\n`
+    ? `\n> [!WARNING]\n> ${rejected.length} provider finding(s) were excluded because their locations could not be supported by the supplied batch. Location checks do not verify the correctness of retained findings.\n\n## Rejected Findings\n\n${rejected.map(({ finding, reason }) => `- ${finding.severity.toUpperCase()} \`${finding.file}\`${finding.line === null ? '' : `:${finding.line}`}: ${reason}`).join('\n')}\n`
     : '';
 
   return `# PR Review Report
-
+${locationWarning}
 ## Pull Request
 
 - Repository: ${pullRequest.owner}/${pullRequest.repository}

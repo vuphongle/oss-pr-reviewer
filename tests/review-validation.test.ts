@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { validateFindings } from '../src/review/validate.js';
 import { DEFAULT_MAX_REVIEW_BATCHES, reviewPullRequest } from '../src/review/reviewer.js';
 import { DEFAULT_REPOSITORY_CONFIG } from '../src/config/repository.js';
+import { boundSummary } from '../src/action/summary.js';
+import { prepareReviewComment } from '../src/github/comment-safety.js';
 import { renderMarkdown } from '../src/report/markdown.js';
 import { renderJson } from '../src/report/json.js';
 import { findingFixture, pullRequestFixture, resultFixture } from './fixtures.js';
@@ -81,6 +83,38 @@ describe('provider finding location evidence', () => {
       files: [{ ...file, status, patch }],
     });
     expect(result.findings[0].diffSide).toBe(status === 'added' ? 'new' : 'old');
+  });
+
+  it('flags serious location failures even when other findings survive and output is shortened', async () => {
+    const pullRequest = { ...pullRequestFixture, files: [file], changedFileCount: 1 };
+    const rejected = [
+      findingFixture({
+        file: file.path,
+        line: 999,
+        severity: 'critical',
+        title: 'Unverified claim',
+      }),
+      findingFixture({ file: 'absent.ts', line: null, severity: 'high' }),
+    ];
+    const execution = await reviewPullRequest(pullRequest, {
+      review: async () =>
+        resultFixture({
+          summary: 'x'.repeat(65_000),
+          findings: [...rejected, findingFixture({ file: file.path, line: null, severity: 'low' })],
+        }),
+    });
+    const data = { pullRequest, ...execution };
+    const markdown = renderMarkdown(data);
+    const comment = prepareReviewComment(markdown);
+    expect(comment.truncated).toBe(true);
+    for (const text of [markdown, comment.body, boundSummary(markdown, 1024)]) {
+      expect(text).toContain('1 critical and 1 high');
+      expect(text).not.toContain('Unverified claim');
+    }
+    const json = JSON.parse(renderJson(data));
+    expect(json.result.riskLevel).toBe('low');
+    expect(json.result.findings).toMatchObject([{ file: file.path, line: null }]);
+    expect(json.rejectedFindings.map((r: { finding: unknown }) => r.finding)).toEqual(rejected);
   });
 
   it('rejects another batch file before merge and exposes rejection details in both reports', async () => {
