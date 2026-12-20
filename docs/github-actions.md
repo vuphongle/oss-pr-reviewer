@@ -21,13 +21,13 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@e6b5233ae4520cbd4bbe5d1835d73d2b8ff278b5
+      - uses: vuphongle/oss-pr-reviewer@897d136098c32fbb67a343970bf10427ff8e23ff # v0.5.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-The examples pin a reviewed commit with incremental summaries and OpenAI-compatible support. Existing workflows keep the `github-token`, `openai-api-key`, `model`, `min-severity` and `post-comment` inputs. The `comment-action`, `comment-id` and `comment-url` outputs remain available. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
+The examples pin the exact [v0.5.0 release](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.5.0) commit. The hosted comment check used a local model fixture. Live CLI verification used an OpenAI-compatible gateway. Direct OpenAI API verification was outside the tested coverage for this release. Existing workflows keep the `github-token`, `openai-api-key`, `model`, `min-severity` and `post-comment` inputs. The `comment-action`, `comment-id` and `comment-url` outputs remain available. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
 
 The examples use a per-repository, per-pull-request concurrency group with `cancel-in-progress: true`, so a newer push cancels an older queued or running review where GitHub can cancel it. The publisher also re-reads the current PR head immediately before creating or updating a comment and skips publication when the reviewed head SHA is stale. This is best-effort protection: GitHub's comment-create API has no compare-and-swap or idempotency key, so already-running concurrent creations cannot receive a strict duplicate guarantee.
 
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@e6b5233ae4520cbd4bbe5d1835d73d2b8ff278b5
+  - uses: vuphongle/oss-pr-reviewer@897d136098c32fbb67a343970bf10427ff8e23ff # v0.5.0
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
