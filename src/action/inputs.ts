@@ -12,6 +12,7 @@ export interface ActionInputs extends ProviderSettings {
   anthropicApiKey?: string;
   apiKey?: string;
   minSeverity?: Severity;
+  sinceHead?: string;
   postComment: boolean;
 }
 
@@ -27,6 +28,8 @@ export interface ActionEnvironment {
   ACTION_TOKEN_PARAMETER?: string;
   ACTION_TEMPERATURE?: string;
   ACTION_MODEL?: string;
+  ACTION_REVIEW_SCOPE?: string;
+  ACTION_SINCE_HEAD?: string;
   ACTION_MIN_SEVERITY?: string;
   ACTION_POST_COMMENT?: string;
 }
@@ -55,8 +58,25 @@ export function parseActionInputs(environment: ActionEnvironment): ActionInputs 
     throw new Error("Invalid post-comment value. Use 'true' or 'false'.");
   }
 
+  const scope = environment.ACTION_REVIEW_SCOPE?.trim() ?? 'full';
+  const sinceHead = environment.ACTION_SINCE_HEAD?.trim() || undefined;
+  if (scope !== 'full' && scope !== 'incremental') {
+    throw new Error("Invalid review-scope. Use 'full' or 'incremental'.");
+  }
+  if (scope === 'incremental') {
+    if (!sinceHead || !/^[a-f0-9]{40}$/i.test(sinceHead)) {
+      throw new Error('Incremental review requires a 40-character hexadecimal since-head SHA.');
+    }
+    if (rawPostComment === 'true') {
+      throw new Error('Incremental review is summary-only. Disable post-comment.');
+    }
+  } else if (sinceHead) {
+    throw new Error('since-head requires review-scope set to incremental.');
+  }
+
   return {
     githubToken,
+    sinceHead,
     ...actionCredentials(environment),
     providerName: environment.ACTION_PROVIDER?.trim() || undefined,
     baseUrl: environment.ACTION_BASE_URL?.trim() || undefined,
@@ -88,6 +108,7 @@ export function buildActionReviewOptions(
   } = inputs;
   return {
     url: event.url,
+    ...(inputs.sinceHead && { sinceHead: inputs.sinceHead, expectedHeadSha: event.headSha }),
     provider: createReviewProvider(
       { providerName, model, baseUrl, authMode, responseFormat, tokenParameter, temperature },
       { apiKey, openaiApiKey, anthropicApiKey },

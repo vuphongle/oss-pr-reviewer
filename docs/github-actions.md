@@ -73,10 +73,27 @@ steps:
 | `response-format`   | no                      | provider default           | Compatible uses `json-object`, Anthropic uses `json-schema`. Both allow `prompt`. |
 | `token-parameter`   | no                      | `max_tokens`               | Compatible endpoints can use `max_completion_tokens`.                             |
 | `temperature`       | no                      | `omit`                     | Compatible endpoints can set `'0'`.                                               |
+| `review-scope`      | no                      | `full`                     | Choose `full` or `incremental`. Incremental runs are summary-only.                |
+| `since-head`        | incremental only        | none                       | Previously reviewed 40-character PR head SHA. Omit for a full review.             |
 | `min-severity`      | no                      | repository config or `low` | Finding threshold. CLI/Action input overrides repository configuration.           |
 | `post-comment`      | no                      | `false`                    | Create or update the owned PR comment. Requires `pull-requests: write`.           |
 
 The Action is advisory. A high or critical finding does not fail the job; configuration, API, or runtime failures do. If explicitly enabled comment publishing fails, the Action reports the error and exits non-zero after writing the bounded job summary and the full local report.
+
+### Incremental summaries
+
+Use a reviewed revision that includes `review-scope` and `since-head`. The older pins above predate these inputs. Check `action.yml` before use because an older Action may ignore unknown inputs and review the entire eligible diff.
+
+Use a trusted prior step that supplies the SHA of a successful review of this PR. Add these inputs to the summary step's `with` block and leave `post-comment` disabled.
+
+```yaml
+review-scope: incremental
+since-head: ${{ steps.baseline.outputs.reviewed-head }}
+```
+
+The example assumes your workflow defines `baseline`. The Action stores no state and cannot verify whether a prior review succeeded. Never take the baseline from PR content. The webhook's `before` value alone does not prove a prior review completed. Use a full review for the first run, if the trusted base, policy or provider changed, or when a previous review left gaps.
+
+The fetched head must match the event. The [CLI comparison checks](../README.md#review-files-changed-since-a-previous-review) apply, including ancestry and complete file lists. A missing or invalid baseline in incremental mode stops the job. Each selected file uses its full current PR patch. Unchanged heads make no provider requests. The summary labels the partial scope and lists skipped files. Earlier findings outside this selection may still be open. Incremental mode rejects comment publication to preserve the full-review comment.
 
 ### Compatible gateway example
 

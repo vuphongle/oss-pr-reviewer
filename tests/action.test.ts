@@ -30,6 +30,7 @@ describe('GitHub Action inputs', () => {
   it('defaults to the same model as the CLI and provider', async () => {
     const action = parseYaml(await readTextFile(new URL('../action.yml', import.meta.url), 'utf8'));
     expect(action.inputs.model.default).toBeUndefined();
+    expect(action.inputs['review-scope'].default).toBe('full');
     expect(action.inputs['openai-api-key'].required).toBe(false);
     const inputs = parseActionInputs({ GITHUB_TOKEN: 'github', OPENAI_API_KEY: 'openai' });
     expect(
@@ -52,6 +53,49 @@ describe('GitHub Action inputs', () => {
       model: 'gpt-test',
       minSeverity: 'high',
       postComment: true,
+    });
+  });
+
+  it.each([
+    { ACTION_REVIEW_SCOPE: '' },
+    { ACTION_REVIEW_SCOPE: 'partial' },
+    { ACTION_SINCE_HEAD: 'a'.repeat(40) },
+    { ACTION_REVIEW_SCOPE: 'full', ACTION_SINCE_HEAD: 'a'.repeat(40) },
+    { ACTION_REVIEW_SCOPE: 'incremental' },
+    { ACTION_REVIEW_SCOPE: 'incremental', ACTION_SINCE_HEAD: ' ' },
+    { ACTION_REVIEW_SCOPE: 'incremental', ACTION_SINCE_HEAD: 'main' },
+    { ACTION_REVIEW_SCOPE: 'incremental', ACTION_SINCE_HEAD: 'g'.repeat(40) },
+    {
+      ACTION_REVIEW_SCOPE: 'incremental',
+      ACTION_SINCE_HEAD: 'a'.repeat(40),
+      ACTION_POST_COMMENT: 'true',
+    },
+  ])('rejects invalid or ambiguous review scope %#', (settings) => {
+    expect(() => parseActionInputs({ GITHUB_TOKEN: 'github', ...settings })).toThrow(
+      /review-scope|since-head|post-comment/,
+    );
+  });
+
+  it('binds only incremental requests to the triggering event head', () => {
+    const env = { GITHUB_TOKEN: 'github', OPENAI_API_KEY: 'key' };
+    const event = {
+      url: 'https://github.com/octo/project/pull/12',
+      number: 12,
+      headSha: 'b'.repeat(40),
+      isFork: false,
+    };
+    const full = buildActionReviewOptions(event, parseActionInputs(env));
+    expect(full.sinceHead).toBeUndefined();
+    expect(full.expectedHeadSha).toBeUndefined();
+    const sinceHead = 'a'.repeat(40);
+    const partial = parseActionInputs({
+      ...env,
+      ACTION_REVIEW_SCOPE: 'incremental',
+      ACTION_SINCE_HEAD: sinceHead,
+    });
+    expect(buildActionReviewOptions(event, partial)).toMatchObject({
+      sinceHead,
+      expectedHeadSha: event.headSha,
     });
   });
 

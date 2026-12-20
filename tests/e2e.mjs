@@ -148,6 +148,11 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     }),
   );
   for (const [mode, inputs] of Object.entries({
+    incremental: {
+      'openai-api-key': 'legacy-key',
+      'review-scope': 'incremental',
+      'since-head': baseline,
+    },
     legacy: { 'openai-api-key': 'legacy-key' },
     gateway: {
       provider: 'openai-compatible',
@@ -172,7 +177,15 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       if (input) env[key] = inputs[input] ?? action.inputs[input].default ?? '';
     }
     await run('action/main.js', [], env);
-    assert.equal((await readFile(env.GITHUB_STEP_SUMMARY, 'utf8')).trim(), legacy.stdout.trim());
+    const summary = await readFile(env.GITHUB_STEP_SUMMARY, 'utf8');
+    if (mode === 'incremental') {
+      assert.match(summary, /Partial review/);
+      assert.ok(summary.includes(baseline));
+      assert.match(summary, /outside incremental comparison/);
+      assert.doesNotMatch(summary, /Local E2E result/);
+    } else {
+      assert.equal(summary.trim(), legacy.stdout.trim());
+    }
     assert.match(await readFile(env.GITHUB_OUTPUT, 'utf8'), /comment-action<<.*\nskipped/);
   }
   const native = await cli(['--provider', 'anthropic', '--model', 'test-native'], {

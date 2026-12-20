@@ -31,6 +31,7 @@ export interface ReviewCommandOptions extends ProviderSettings {
   minSeverity?: Severity;
   maxBatches?: number;
   sinceHead?: string;
+  expectedHeadSha?: string;
   github?: Pick<GithubClient, 'getPullRequest'> &
     Partial<Pick<GithubClient, 'comparePaths'>> &
     RepositoryFileReader;
@@ -47,7 +48,14 @@ function prepareInput(options: ReviewCommandOptions) {
   validateMaxBatches(maxBatches);
   const config = loadConfig();
   const github = options.github ?? new GithubClient({ token: config.githubToken });
-  return { ...input, maxBatches, config, github, sinceHead };
+  return {
+    ...input,
+    maxBatches,
+    config,
+    github,
+    sinceHead,
+    expectedHeadSha: options.expectedHeadSha,
+  };
 }
 
 async function loadContext({
@@ -55,8 +63,14 @@ async function loadContext({
   number,
   github,
   sinceHead,
+  expectedHeadSha,
 }: ReturnType<typeof prepareInput>) {
   const pullRequest = await github.getPullRequest(repository, number);
+  if (expectedHeadSha !== undefined && pullRequest.headSha !== expectedHeadSha) {
+    throw new Error(
+      'Pull request head differs from the event. Run the review on the latest event.',
+    );
+  }
   const repositoryConfig = await loadRepositoryConfig(github, {
     owner: pullRequest.owner,
     repository: pullRequest.repository,
