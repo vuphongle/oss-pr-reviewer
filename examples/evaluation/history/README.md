@@ -23,3 +23,20 @@ The command retrieves public GitHub metadata and file patches, verifies revision
 ## Rechecking labels
 
 Use isolated checkouts of the recorded head and fix to repeat the probes in each evidence field. Use the dependency versions from that revision. For #27 use one file per batch and two rejected promises. For #30 supply the reviewed SHA as the fifth argument to the publisher with a stubbed write client. For #8 measure bytes using an empty summary and compare with the [step summary limit](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#step-isolation-and-limits). For controls run the described checks at the original head. Record disagreements before running a new experiment.
+
+## Score one version offline
+
+Install the checkout dependencies with `npm ci`. Keep one private JSON array per version and split. Run the scorer separately for each array.
+
+```sh
+node examples/evaluation/history/score.mjs development results.json
+node examples/evaluation/history/score.mjs held-out held-out-results.json
+```
+
+Include each PR in the selected split exactly twice. Each row needs `pr`, `repeat` (1 or 2), `head`, `sha256` (the frozen input digest) and `elapsedMs`. For a failed run add only `error`, a short sanitized code. For a completed run add all of the following fields.
+
+- `reviewedFiles` and `rejections` are nonnegative counts. Count only rejected provider locations in `rejections`.
+- `inputTokens`, `outputTokens` and `costUsd` are measured numbers or `null` if unavailable.
+- `findings` lists every retained finding exactly once. Each entry has `file`, `line` (positive integer or `null`), `side` (report `diffSide`, or `null` if absent) and `id`. An independent adjudicator assigns the expected label ID only for the same mechanism and impact, or `null` for an unmatched claim. Keep the actual location even on a wrong anchor.
+
+The command validates split membership, input identity, repeat completeness and the supplied counts. It cannot verify a reviewer's judgment or detect mixed versions from these fields. It counts duplicate valid matches and diagnosis matches with unsupported anchors as false positives. Each control run with at least one retained finding contributes one control alert. Quality, coverage and latency use completed runs. The median averages the middle pair for an even number of runs. Completion rate includes failures, which are listed by PR, repeat and latency. Each usage or cost total stays `null` if any attempt lacks that measurement. No provider or GitHub access is needed.
