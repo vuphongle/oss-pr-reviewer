@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added opt-in native Anthropic Messages reviews to the CLI and GitHub Action. Set an explicit model and a dedicated Anthropic key. Errors never switch providers or output modes.
+
 ## 0.5.0
 
 - Updated Vitest to 4.1.12 and refreshed the lockfile to address development dependency advisories.

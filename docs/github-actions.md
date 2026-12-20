@@ -21,13 +21,13 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@4d8920edf7fc3cd6df0efc4e03397e93b83b7b7f
+      - uses: vuphongle/oss-pr-reviewer@3f2a5ed336289523067843b52a0b5aabd5d3d260
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-The examples pin a reviewed commit with the Luna default and OpenAI-compatible support. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
+The examples pin a reviewed commit with the Luna default, OpenAI-compatible support and the unreleased Anthropic adapter. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
 
 The examples use a per-repository, per-pull-request concurrency group with `cancel-in-progress: true`, so a newer push cancels an older queued or running review where GitHub can cancel it. The publisher also re-reads the current PR head immediately before creating or updating a comment and skips publication when the reviewed head SHA is stale. This is best-effort protection: GitHub's comment-create API has no compare-and-swap or idempotency key, so already-running concurrent creations cannot receive a strict duplicate guarantee.
 
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@4d8920edf7fc3cd6df0efc4e03397e93b83b7b7f
+  - uses: vuphongle/oss-pr-reviewer@3f2a5ed336289523067843b52a0b5aabd5d3d260
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -95,7 +95,7 @@ Use trusted workflow configuration for the URL and model. The Action does not in
 
 ### Anthropic example
 
-Use a trusted Action revision containing the native adapter. The earlier OpenAI examples pin a revision that predates Anthropic support. Set `REVIEW_MODEL` to an accessible model ID.
+Use the pinned revision above. Set `REVIEW_MODEL` to an accessible model ID and replace the review step's `with` block with
 
 ```yaml
 with:
