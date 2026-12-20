@@ -58,7 +58,10 @@ program
         maxBatches?: number;
       },
     ) => {
-      if (options.minSeverity && !severities.includes(options.minSeverity as Severity)) {
+      if (
+        options.minSeverity !== undefined &&
+        !severities.includes(options.minSeverity as Severity)
+      ) {
         throw new Error(
           `Unsupported severity '${options.minSeverity}'. Choose low, medium, high, or critical.`,
         );
