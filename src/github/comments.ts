@@ -82,7 +82,7 @@ export async function publishReviewComment(
 }
 
 function normalizeCommentError(error: unknown): Error {
-  const candidate = error as { status?: number; message?: string };
+  const candidate = (error ?? {}) as { status?: number };
   if (candidate.status === 401)
     return new Error('GitHub comment API authentication failed. Check GITHUB_TOKEN.');
   if (candidate.status === 403)
@@ -91,7 +91,5 @@ function normalizeCommentError(error: unknown): Error {
     );
   if (candidate.status === 404)
     return new Error('GitHub pull request comment endpoint was not found or is not accessible.');
-  return new Error(
-    `GitHub comment API request failed${candidate.message ? `: ${candidate.message}` : '.'}`,
-  );
+  return new Error('GitHub comment API request failed.');
 }

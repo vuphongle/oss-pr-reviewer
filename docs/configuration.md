@@ -48,7 +48,7 @@ Defaults therefore allow `min(60,000 - 8,000 - 12,000, 120,000 - 2,000 - 20,000 
 
 `rules` accepts at most 100 entries. Each trimmed ID must be kebab-case and at most 128 characters; each trimmed description must contain 1–4,000 characters. Combined rendered `RULE id: description` guidance, including separators, is limited to 20,000 characters, independently of `maxGuidanceCharacters`.
 
-`ignore.paths` accepts nonempty glob patterns compiled with picomatch. Matching files are excluded **before** unsupported-file normalization and batching, and appear in skipped-file reporting. Generated files are not automatically ignored: configure paths explicitly.
+`ignore.paths` accepts nonempty glob patterns compiled with picomatch. For a rename, either the old or the current path can exclude the entire patch. A missing policy (HTTP 404) uses defaults. A policy that cannot be read or decoded stops the review. Matching files are excluded **before** unsupported-file normalization and batching, and appear in skipped-file reporting. Generated files are not automatically ignored: configure paths explicitly.
 
 Invalid YAML, unsupported versions, unknown top-level keys, and invalid values fail validation. Use only the supported settings above and check nested key spelling. Rules are untrusted review guidance, not system instructions, and cannot execute code or grant access to secrets.
 

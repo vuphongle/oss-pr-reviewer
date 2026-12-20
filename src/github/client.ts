@@ -1,5 +1,6 @@
 import { Octokit } from '@octokit/rest';
 import { Buffer } from 'node:buffer';
+import { TextDecoder } from 'node:util';
 
 import type { PullRequest } from '../types.js';
 import type { RepositoryReference } from './types.js';
@@ -79,12 +80,12 @@ export class GithubClient implements RepositoryFileReader, ReviewCommentClient {
           })),
         };
       }
-      throw new Error(
-        'Pull request changed during file acquisition. Retry when its base and head are stable.',
-      );
     } catch (error) {
       throw normalizeGithubError(error);
     }
+    throw new Error(
+      'Pull request changed during file acquisition. Retry when its base and head are stable.',
+    );
   }
 
   async getPullRequestHeadSha(reference: RepositoryReference, number: number): Promise<string> {
@@ -116,10 +117,22 @@ export class GithubClient implements RepositoryFileReader, ReviewCommentClient {
           ref,
         }),
       );
-      if (!('content' in response.data) || response.data.type !== 'file') return undefined;
-      return Buffer.from(response.data.content, 'base64').toString('utf8');
+      const file = response.data;
+      if (
+        !('type' in file) ||
+        file.type !== 'file' ||
+        file.encoding !== 'base64' ||
+        typeof file.content !== 'string'
+      ) {
+        throw new Error();
+      }
+      // Buffer.from tolerates malformed base64. Do not parse a partial policy.
+      const encoded = file.content.replace(/\s/g, '');
+      const bytes = Buffer.from(encoded, 'base64');
+      if (bytes.toString('base64') !== encoded || bytes.length !== file.size) throw new Error();
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     } catch (error) {
-      const candidate = error as { status?: number };
+      const candidate = (error ?? {}) as { status?: number };
       if (candidate.status === 404) return undefined;
       throw normalizeGithubError(error);
     }
@@ -190,18 +203,16 @@ export class GithubClient implements RepositoryFileReader, ReviewCommentClient {
 }
 
 export function normalizeGithubError(error: unknown): Error {
-  const candidate = error as { status?: number; message?: string };
-  if (candidate.status === 401)
-    return new Error('GitHub authentication failed. Check GITHUB_TOKEN.');
+  const candidate = (error ?? {}) as { status?: number };
+  const safe = (message: string) => Object.assign(new Error(message), { status: candidate.status });
+  if (candidate.status === 401) return safe('GitHub authentication failed. Check GITHUB_TOKEN.');
   if (candidate.status === 403)
-    return new Error(
+    return safe(
       'GitHub denied the request, possibly due to rate limiting. Use GITHUB_TOKEN and retry later.',
     );
   if (candidate.status === 404)
-    return new Error('GitHub pull request was not found or is not accessible.');
-  if (isRetryable(error))
-    return new Error('GitHub service is temporarily unavailable. Retry later.');
-  return new Error(
-    `GitHub API request failed${candidate.message ? `: ${candidate.message}` : '.'}`,
-  );
+    return safe('GitHub pull request was not found or is not accessible.');
+  if (isRetryable(error)) return safe('GitHub service is temporarily unavailable. Retry later.');
+  if (candidate.status === 422) return safe('GitHub rejected an invalid request.');
+  return safe('GitHub API request failed.');
 }
