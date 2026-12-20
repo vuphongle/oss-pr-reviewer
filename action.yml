@@ -9,10 +9,10 @@ inputs:
     description: Required for the default OpenAI adapter.
     required: false
   anthropic-api-key:
-    description: Dedicated Anthropic API key for the native Messages adapter.
+    description: Dedicated Anthropic API key for the experimental native Messages adapter.
     required: false
   provider:
-    description: Review adapter (openai, openai-compatible or anthropic).
+    description: Review adapter (openai, openai-compatible or anthropic). The anthropic adapter is experimental.
     required: false
   api-key:
     description: Compatible endpoint bearer secret. Never falls back to openai-api-key.

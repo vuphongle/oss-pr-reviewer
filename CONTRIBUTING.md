@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 20.19.x or 22.12+ for the test toolchain
+- Node.js 20.19+ on 20.x or 22.12+ on 22.x for the test toolchain
 - npm
 - Local tests use synthetic data and require no credentials. For live reviews, see [provider settings](docs/configuration.md#provider-settings) and configure GitHub access for the target repo.
 
@@ -11,11 +11,10 @@
 ```bash
 git clone https://github.com/vuphongle/oss-pr-reviewer.git
 cd oss-pr-reviewer
-npm install
-cp .env.example .env
+npm ci
 ```
 
-Do not commit `.env` or credentials.
+For live reviews you can copy `.env.example` to `.env` if you have no local configuration. Do not commit `.env` or credentials.
 
 ## Branch and pull request workflow
 
@@ -47,7 +46,7 @@ Use the [offline scorer and measurement recipe](docs/evaluation.md) to compare s
 
 ## Release checklist
 
-The checkout is version 0.5.0 and this repository has not published the package to npm. A build or successful mock test run is not evidence that a live CLI or Action release works.
+Use the [0.5.0 candidate scope](CHANGELOG.md#050-in-preparation) and record the exact revision. Track live checks separately for each provider. Keep Anthropic experimental until a dedicated key and accessible model allow live verification.
 
 1. From a clean release checkout, run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. Run `npm audit` and triage dependency advisories, distinguishing development tooling from shipped runtime paths; an advisory count alone does not prove exploitability. Record unresolved risks rather than applying unreviewed major upgrades. Review the final diff and update version/changelog/docs consistently. Do not commit generated `dist/` unless repository policy changes.
 2. Run `npm pack --dry-run` to inspect the files, then `npm pack` to create the tarball. Verify the compiled CLI, runtime modules, declarations, package metadata, license, README and bundled dependencies. The CLI bundles `@octokit/rest` and its runtime dependencies from `npm ci` to keep fresh installs on the tested Node 20-compatible dependency tree. When updating the lockfile, review the bundled versions, licenses and audit results. Fixes to those dependencies require rebuilding and releasing the CLI.

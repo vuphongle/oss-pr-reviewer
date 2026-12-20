@@ -4,7 +4,7 @@
 
 ## Available in the checkout
 
-- The CLI and Action use a shared [review contract](multi-provider-architecture.md). OpenAI remains the default. Compatible gateways and native Anthropic Messages require explicit selection.
+- The CLI and Action use a shared [review contract](multi-provider-architecture.md). OpenAI remains the default. Compatible gateways require explicit selection. Native Anthropic Messages remains experimental pending live validation.
 - The CLI supports [previews and incremental review](../README.md#review-files-changed-since-a-previous-review). Incremental reviews select files by commit comparison and retain their current PR patches. The Action defaults to the full eligible diff and supports [incremental summaries](github-actions.md#incremental-summaries) with a trusted baseline.
 - [Offline evaluation](evaluation.md) reports file coverage and rejected finding counts separately from label matching. The [first paired review study](../examples/evaluation/history/run-01/README.md) uses frozen public PRs and verified regression probes.
 

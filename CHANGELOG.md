@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (in preparation)
+
+The stable scope covers the CLI and composite Action with OpenAI and explicitly configured OpenAI-compatible Chat Completions endpoints. Full review and Markdown remain the defaults. See [upgrade checks](README.md#upgrading-from-040).
+
+### Review and installation
 
 - Added an offline paired scorer and [public PR evaluation records](examples/evaluation/history/run-01/README.md) with independent labels, measured coverage, failures and latency.
 - Reject an explicitly empty CLI `--min-severity` before review. An empty shell variable could previously suppress every finding.
@@ -10,19 +14,22 @@
 - Added per-case file coverage and rejected finding counts to offline evaluation. Existing scores and review reports are unchanged.
 - Bundled the tested Octokit dependency tree so fresh CLI installs work with strict Node 20 engine checks. CI installs the same archive on Node 20 and 22.
 - Apply repository ignores to both paths of a rename, stop on unreadable configuration and suppress raw GitHub API errors.
-- Added opt-in native Anthropic Messages reviews to the CLI and GitHub Action. Set an explicit model and a dedicated Anthropic key. Errors never switch providers or output modes.
 - Kept the highest severity among duplicate findings and preserved distinct diff sides. Markdown now states when no provider review ran.
 
-## 0.5.0 (in preparation)
+### Runtime and providers
 
 - Updated Vitest to 4.1.12 and refreshed the lockfile to address development dependency advisories.
 - Updated the runtime validator to Zod 4.6.7 for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Programmatic consumers of exported schemas should use Zod 4.
-- Added opt-in OpenAI-compatible Chat Completions support in the CLI and GitHub Action with separate credentials, configurable request fields, bounded retries and optional per-batch execution metadata. Existing OpenAI workflows keep their defaults. Provider redirects are rejected.
-- Switched the CLI and Action default to `gpt-6-luna` ahead of the January 14, 2027 shutdown of `gpt-4o-mini`. Only Luna requests set `reasoning_effort: "none"`. See the [Action upgrade instructions](docs/github-actions.md#enable-the-action) for pinned workflows.
+- Added opt-in OpenAI-compatible Chat Completions support in the CLI and GitHub Action with separate credentials, configurable request fields, bounded retries and optional per-batch execution metadata. Provider redirects are rejected.
+- Switched the CLI and Action default to `gpt-6-luna` from `gpt-4o-mini`. Only Luna requests set `reasoning_effort: "none"`. See the [Action upgrade instructions](docs/github-actions.md#enable-the-action) for pinned workflows.
 - Added bounded batch concurrency and retries. A failed batch stops new work and the first observed error survives later failures.
 - Check PR snapshots and finding locations, report incomplete file lists and enforce prompt budgets and repository settings.
 - Bound Action summaries, preserve Action outputs and skip stale comment publication.
 - Added an offline evaluation command and synthetic fixtures. See the [measurement guide](docs/evaluation.md).
+
+### Experimental
+
+- Added opt-in native Anthropic Messages support with a dedicated key and explicit model. Live API validation is pending. Provider errors never switch providers or output modes.
 
 ## 0.4.0
 
