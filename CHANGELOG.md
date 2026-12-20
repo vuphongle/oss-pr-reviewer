@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added per-case file coverage and rejected finding counts to offline evaluation. Existing scores and review reports are unchanged.
 - Added opt-in native Anthropic Messages reviews to the CLI and GitHub Action. Set an explicit model and a dedicated Anthropic key. Errors never switch providers or output modes.
 
 ## 0.5.0
