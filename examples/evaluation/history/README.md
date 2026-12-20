@@ -50,3 +50,44 @@ node examples/evaluation/history/score.mjs held-out before.json after.json
 ```
 
 The top-level `baseline` and `candidate` include all attempts. Compare completion and failures there. The two entries inside `paired` include only PR and repeat pairs completed in both files, regardless of input order. Compare precision, recall, latency and usage there. An empty intersection has zero observations and unavailable rates and measurements. Both files must pass the full input checks, including rows omitted from the paired comparison.
+
+## Separate diagnosis and location
+
+The original `precision` and `recall` stay strict. An extra finding about a separately verified defect still counts as a false positive against the frozen targets. Report the following metrics alongside them to distinguish that discovery from an incorrect claim. Rates with zero denominators stay `null`.
+
+| Metric              | Numerator                                                                                            | Denominator                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `diagnosisAccuracy` | Retained claims matching a labeled mechanism and impact (`diagnosisMatches`), regardless of location | All retained claims                           |
+| `diagnosisRecall`   | Different targets diagnosed per completed run, summed over runs (`diagnosedTargets`)                 | Expected target occurrences in completed runs |
+| `fileAccuracy`      | Target diagnoses citing an accepted file (`fileMatches`)                                             | `diagnosisMatches`                            |
+| `lineAccuracy`      | Target diagnoses citing an accepted file, new side and exact line (`lineMatches`)                    | `diagnosisMatches`                            |
+
+These accuracy measures count each retained claim, including duplicates. A file-level finding can match the file but cannot match a required line. Diagnosis recall and strict true positives count each target at most once per trial. Rejected provider locations appear only in `rejections`.
+
+For a finding with `id` set to `null`, an independent adjudicator may add an `assessment` with a `kind` and a nonblank `evidence` note. The `unmatched` counts distinguish an independently reproduced defect outside the labels (`verifiedNovel`), insufficient evidence (`unsupported`), a disproved claim (`invalid`) and no assessment (`unclassified`). Keep the observed file and line. The scorer validates the record shape and cannot confirm the evidence.
+
+```json
+{
+  "id": null,
+  "file": "tests/action.test.ts",
+  "line": 40,
+  "side": "new",
+  "assessment": {
+    "kind": "verifiedNovel",
+    "evidence": "Strict compilation confirmed the missing event field at line 45. See #61."
+  }
+}
+```
+
+To replay the four [first study judgments](run-01/README.md#what-changed) offline, annotate temporary copies. The frozen files stay unchanged. These historical results are for comparison only. Use a fresh held-out set for future changes.
+
+```sh
+cd examples/evaluation/history
+work=$(mktemp -d)
+for split in development held-out
+do
+  node annotate-run-01.mjs base "$split" > "$work/base.json"
+  node annotate-run-01.mjs candidate "$split" > "$work/candidate.json"
+  node score.mjs "$split" "$work/base.json" "$work/candidate.json"
+done
+```
