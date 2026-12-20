@@ -2,9 +2,14 @@
 
 ## Unreleased
 
-- Added opt-in OpenAI-compatible Chat Completions support in the CLI and GitHub Action with separate credentials, configurable request fields, bounded retries and optional per-batch execution metadata. Existing OpenAI workflows keep their defaults. Provider redirects are rejected.
+## 0.5.0
 
+- Added opt-in OpenAI-compatible Chat Completions support in the CLI and GitHub Action with separate credentials, configurable request fields, bounded retries and optional per-batch execution metadata. Existing OpenAI workflows keep their defaults. Provider redirects are rejected.
 - Switched the CLI and Action default to `gpt-6-luna` ahead of the January 14, 2027 shutdown of `gpt-4o-mini`. Only Luna requests set `reasoning_effort: "none"`. See the [Action upgrade instructions](docs/github-actions.md#enable-the-action) for pinned workflows.
+- Added bounded batch concurrency and retries. A failed batch stops new work and the first observed error survives later failures.
+- Check PR snapshots and finding locations, report incomplete file lists and enforce prompt budgets and repository settings.
+- Bound Action summaries, preserve Action outputs and skip stale comment publication.
+- Added an offline evaluation command and synthetic fixtures. See the [measurement guide](docs/evaluation.md).
 
 ## 0.4.0
 
