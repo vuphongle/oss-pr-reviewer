@@ -1,29 +1,51 @@
 # oss-pr-reviewer
 
-Review one GitHub pull request with OpenAI, an OpenAI-compatible endpoint or Anthropic and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
+Review a GitHub pull request and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
 
-Requires Node.js 20 or newer. The checkout is version 0.5.0; this repository has not published the package to npm. Use the built CLI from a checkout:
+## Install from a checkout
+
+The [0.5.0 candidate](CHANGELOG.md#050-in-preparation) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Native Anthropic Messages is experimental. Use a source checkout while npm publication is pending.
+
+The CLI requires Node.js 20 or newer. For the checkout toolchain, use Node.js 20.19+ on the 20.x line or 22.13+ on the 22.x line, with npm.
 
 ```bash
 git clone https://github.com/vuphongle/oss-pr-reviewer.git
 cd oss-pr-reviewer
 npm ci
 npm run build
-export OPENAI_API_KEY=your-key
-export GITHUB_TOKEN=your-token
-node dist/cli/index.js review --repo owner/repository --pr 123 --output review.md
-```
-
-`OPENAI_API_KEY` is required for the default OpenAI adapter. GitHub authentication is recommended for public PRs and required where repository access demands it. Keep credentials out of source control. Development tests and the offline scorer require no credentials.
-
-```bash
-node dist/cli/index.js review --url https://github.com/owner/repository/pull/123
-node dist/cli/index.js review --repo owner/repository --pr 123 --min-severity high
-node dist/cli/index.js review --repo owner/repository --pr 123 --output-format json --output review.json
+node dist/cli/index.js --version
 node dist/cli/index.js review --help
 ```
 
-The default OpenAI adapter in the CLI and Action uses `gpt-6-luna`. Use `--model` or the Action's `model` input to override it. OpenAI [retires `gpt-4o-mini` on January 14, 2027](https://developers.openai.com/api/docs/deprecations). For workflows pinned to `v0.4.0`, follow the [Action upgrade instructions](docs/github-actions.md#enable-the-action).
+To verify an install outside the checkout, run these commands from the built checkout. They create a local archive and install it in a temporary directory.
+
+```bash
+package_dir="$(mktemp -d)"
+npm pack --ignore-scripts --pack-destination "$package_dir"
+npm install --prefix "$package_dir" --engine-strict --ignore-scripts "$package_dir"/oss-pr-reviewer-*.tgz
+"$package_dir/node_modules/.bin/oss-pr-reviewer" --version
+```
+
+## Run a review
+
+Run the CLI from a trusted directory. It loads local `.env` settings and the OpenAI SDK honors `OPENAI_BASE_URL`. Check endpoint settings before supplying credentials. Never run a credentialed review from an untrusted PR checkout.
+
+Replace the example repository and PR number. Supply `OPENAI_API_KEY` for the default provider and `GITHUB_TOKEN` where repository access requires it. You can use environment variables or copy the checkout's [.env.example](.env.example) to a private `.env` in the working directory. Keep credentials out of source control. Development tests and the offline scorer require no credentials.
+
+```bash
+node dist/cli/index.js review --repo owner/repository --pr 123 --output review.md
+node dist/cli/index.js review --url https://github.com/owner/repository/pull/123
+node dist/cli/index.js review --repo owner/repository --pr 123 --min-severity high
+node dist/cli/index.js review --repo owner/repository --pr 123 --output-format json --output review.json
+```
+
+The default OpenAI adapter in the CLI and Action uses `gpt-6-luna`. Use `--model` or the Action's `model` input to override it. Confirm model access with your provider. See [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) when migrating older workflows.
+
+### Upgrading from 0.4.0
+
+- Existing `review --url` and `review --repo ... --pr ...` commands still default to a full Markdown review. The default OpenAI model changed from `gpt-4o-mini`. Omit `--min-severity` to use the repository setting. An empty argument now fails validation.
+- Keep `version: 1` in [repository configuration](docs/configuration.md). Check for unknown nested keys and oversized rules. Run `--dry-run` to validate the base configuration and preview coverage. The default limit is 20 batches. Only the CLI can raise it with `--max-batches`.
+- Existing [Action workflows](docs/github-actions.md#enable-the-action) keep their input and output names. Summary-only mode remains the default.
 
 ### Preview a review
 
@@ -65,7 +87,7 @@ See [local inference and provider settings](docs/configuration.md#provider-setti
 
 ### Anthropic Messages
 
-Set `ANTHROPIC_API_KEY` in the environment and choose a model ID available to your account.
+**Experimental in 0.5.0.** The native adapter has fixture coverage only. Live verification is pending. Set `ANTHROPIC_API_KEY` in the environment and choose a model ID available to your account.
 
 ```bash
 node dist/cli/index.js review --repo owner/repository --pr 123 \
