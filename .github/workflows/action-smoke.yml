@@ -1,0 +1,60 @@
+name: Composite Action smoke test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - action.yml
+      - src/action/**
+      - tests/action-gateway.mjs
+      - .github/workflows/action-smoke.yml
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  summary:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start a runner-local provider fixture
+        id: fixture
+        run: |
+          node tests/action-gateway.mjs > "$RUNNER_TEMP/gateway-url" &
+          for _ in {1..50}; do
+            if test -s "$RUNNER_TEMP/gateway-url"; then
+              echo "url=$(cat "$RUNNER_TEMP/gateway-url")" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 0.1
+          done
+          exit 1
+      - name: Review this PR in summary mode
+        id: review
+        uses: ./
+        with:
+          github-token: ${{ github.token }}
+          provider: openai-compatible
+          base-url: ${{ steps.fixture.outputs.url }}
+          model: local-fixture
+          auth-mode: none
+      - name: Check report and composite outputs
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMENT_ACTION: ${{ steps.review.outputs.comment-action }}
+          COMMENT_ID: ${{ steps.review.outputs.comment-id }}
+          COMMENT_URL: ${{ steps.review.outputs.comment-url }}
+        run: |
+          test "$COMMENT_ACTION" = skipped
+          test -z "$COMMENT_ID$COMMENT_URL"
+          report="$RUNNER_TEMP/oss-pr-reviewer-report.md"
+          grep -Fxq -- "- Reviewed head: \`${HEAD_SHA}\`" "$report"
+          grep -Fq 'Synthetic response from the runner-local fixture.' "$report"
