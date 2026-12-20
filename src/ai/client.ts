@@ -15,6 +15,9 @@ export interface OpenAiReviewOptions {
   onUsage?: (usage: OpenAI.Completions.CompletionUsage) => void;
 }
 
+const GPT_6_LUNA = 'gpt-6-luna';
+export const DEFAULT_MODEL = GPT_6_LUNA;
+
 const DEFAULT_MAX_RETRIES = 2;
 const DEFAULT_TIMEOUT_MS = 60_000;
 const DEFAULT_MAX_COMPLETION_TOKENS = 4_096;
@@ -31,7 +34,7 @@ export class OpenAiReviewProvider implements ReviewProvider {
 
   constructor(
     apiKey: string,
-    model = 'gpt-4o-mini',
+    model = DEFAULT_MODEL,
     client?: OpenAI,
     options: OpenAiReviewOptions = {},
   ) {
@@ -76,6 +79,8 @@ export class OpenAiReviewProvider implements ReviewProvider {
           this.client.chat.completions.create(
             {
               model: this.model,
+              // Luna defaults to medium reasoning, which rejects temperature.
+              ...(this.model === GPT_6_LUNA && { reasoning_effort: 'none' as const }),
               temperature: 0,
               response_format: { type: 'json_object' },
               max_completion_tokens: this.maxCompletionTokens,

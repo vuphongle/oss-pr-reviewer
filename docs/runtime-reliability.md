@@ -1,8 +1,12 @@
 # Runtime reliability
 
-OpenAI review requests keep the default model `gpt-4o-mini`. Each batch uses one
-explicit retry layer: `maxRetries: 2` permits at most three HTTP attempts, with SDK
-retries disabled even for an injected OpenAI client.
+OpenAI reviews default to `gpt-6-luna`. For that model, including an explicit
+override, the client sends `reasoning_effort: "none"` so it can keep
+`temperature: 0` under the [GPT-6 parameter rules](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra).
+Other model IDs receive `temperature: 0` without a reasoning override.
+
+Each batch allows up to three HTTP attempts (`maxRetries: 2`). The provider
+disables SDK retries even for an injected OpenAI client.
 
 Each attempt has a 60,000 ms timeout. This is not a total review deadline: retries,
 backoff waits, and additional batches add time. Each request sends

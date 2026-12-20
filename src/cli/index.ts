@@ -3,6 +3,7 @@
 import { Command } from 'commander';
 import process from 'node:process';
 
+import { DEFAULT_MODEL } from '../ai/client.js';
 import { executeReview } from './commands/review.js';
 import type { Severity } from '../types.js';
 
@@ -23,7 +24,7 @@ program
   .option('--url <url>', 'GitHub pull request URL')
   .option('--output <path>', 'write report to a file instead of only stdout')
   .option('--output-format <format>', 'report format (markdown, json)', 'markdown')
-  .option('--model <model-name>', 'OpenAI model name', 'gpt-4o-mini')
+  .option('--model <model-name>', 'OpenAI model name', DEFAULT_MODEL)
   .option('--max-batches <number>', 'maximum total AI review batches (default: 20)', Number)
   .option('--min-severity <severity>', 'minimum finding severity (low, medium, high, critical)')
   .action(

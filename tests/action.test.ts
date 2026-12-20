@@ -6,6 +6,7 @@ import {
   parseActionInputs,
   redactSecrets,
 } from '../src/action/inputs.js';
+import { DEFAULT_MODEL } from '../src/ai/client.js';
 import { parsePullRequestEvent } from '../src/action/event.js';
 import { writeActionReport } from '../src/action/output.js';
 import { writeActionOutput } from '../src/action/output.js';
@@ -25,6 +26,11 @@ import { URL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 
 describe('GitHub Action inputs', () => {
+  it('defaults to the same model as the CLI and provider', async () => {
+    const action = parseYaml(await readTextFile(new URL('../action.yml', import.meta.url), 'utf8'));
+    expect(action.inputs.model.default).toBe(DEFAULT_MODEL);
+  });
+
   it('parses required credentials and optional review settings', () => {
     expect(
       parseActionInputs({
@@ -185,7 +191,7 @@ describe('GitHub Action security documentation', () => {
     expect(workflow).toMatch(/concurrency:/);
     expect(workflow).toMatch(/cancel-in-progress: true/);
     expect(workflow).toMatch(/github\.event\.pull_request\.number/);
-    expect(workflow).toMatch(/vuphongle\/oss-pr-reviewer@v0\.4\.0/);
+    expect(workflow).toMatch(/vuphongle\/oss-pr-reviewer@[0-9a-f]{40}\s/);
     expect(workflow).not.toMatch(/pull_request_target/);
   });
 
@@ -199,7 +205,7 @@ describe('GitHub Action security documentation', () => {
     expect(workflow).toMatch(/post-comment: true/);
     expect(workflow).toMatch(/concurrency:/);
     expect(workflow).toMatch(/cancel-in-progress: true/);
-    expect(workflow).toMatch(/vuphongle\/oss-pr-reviewer@v0\.4\.0/);
+    expect(workflow).toMatch(/vuphongle\/oss-pr-reviewer@[0-9a-f]{40}\s/);
     expect(workflow).not.toMatch(/pull_request_target/);
   });
 

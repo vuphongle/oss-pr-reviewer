@@ -11,7 +11,7 @@ inputs:
   model:
     description: OpenAI model name.
     required: false
-    default: gpt-4o-mini
+    default: gpt-6-luna
   min-severity:
     description: Minimum finding severity to include in the report.
     required: false
