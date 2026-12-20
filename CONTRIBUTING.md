@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 20 LTS or newer
+- Node.js 20.19.x or 22.12+ for the test toolchain
 - npm
 - Local tests use synthetic data and require no credentials. For live reviews, see [provider settings](docs/configuration.md#provider-settings) and configure GitHub access for the target repo.
 
