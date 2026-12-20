@@ -22,7 +22,7 @@ All starter cases, labels, and reports under [examples/evaluation](../examples/e
 
 ## Supply your own reports and labels
 
-Save a report from the review CLI with `--output-format json --output report.json`. The scorer validates the fields it consumes (`pullRequest.headSha` and the result schema); it allows additional report fields and does not version the review JSON contract. Report body and patches may contain sensitive code. Keep private evaluation data outside public fixtures.
+Save a report from the review CLI with `--output-format json --output report.json`. The scorer validates the reviewed head, result schema and any supplied coverage fields. It allows additional report fields. Report body and patches may contain sensitive code. Keep private evaluation data outside public fixtures.
 
 Create a manifest using the [starter structure](../examples/evaluation/synthetic-manifest.json):
 
@@ -68,6 +68,16 @@ A finding matches a label only when its valid file/line (and side when specified
 Totals use pooled counts (micro averaging). Per-case zero-based `falsePositiveIndexes`, matched label IDs, and missed IDs help inspection. Clean cases have `expected: []`; findings on these cases are false positives. The tool reports counts and precision, not a true-negative-based false-positive rate: the number of possible negative findings is undefined.
 
 This is a strict label/anchor proxy, not semantic adjudication. A paraphrase can miss `titleContains`, and an incorrect explanation can match it. Review mismatches and explanations manually, update labels transparently, and retain the original reports. A result with zero predictions can mean skipped review, filtering, or no model findings; use [coverage statistics](review-format.md) when assessing recall. Missing/malformed reports, invalid schema, duplicate IDs, invalid expected anchors, or mismatched heads exit nonzero instead of producing a partial score. Metric values alone do not fail the command or gate a merge.
+
+## Reading coverage
+
+Each scored case includes a `coverage` object. Check these fields before interpreting a report with zero predictions.
+
+- `reviewedFileCount` and `changedFileCount` show how many files were reviewed out of all changes. Zero reviewed files means no patch was reviewed.
+- `fileListStatus` describes whether GitHub supplied the full file list. Even a complete list can include ignored files or unavailable patches.
+- `rejectedFindingCount` counts entries in the report's `rejectedFindings` array. The reviewer already removed those findings before scoring. They do not contribute to FP or invalid anchors, which measure retained predictions only.
+
+Each absent field is `null` (unknown). An explicit empty rejection list gives zero. Coverage diagnostics leave matching and totals unchanged, including missed labels on unreviewed files.
 
 ## Practical quality, latency, usage, and cost recipe
 

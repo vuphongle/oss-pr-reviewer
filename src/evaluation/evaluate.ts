@@ -84,6 +84,10 @@ export const manifestSchema = z
 // this does not introduce a schema version or contract for the review command.
 const reportSchema = z.object({
   pullRequest: z.object({ headSha: text }),
+  reviewedFileCount: z.number().int().nonnegative().optional(),
+  changedFileCount: z.number().int().nonnegative().optional(),
+  fileListStatus: z.enum(['complete', 'incomplete']).optional(),
+  rejectedFindings: z.array(z.unknown()).optional(),
   result: reviewResultSchema.extend({ findings: z.array(findingSchema.extend({ diffSide })) }),
 });
 
@@ -143,6 +147,12 @@ export function evaluateReport(testCase: EvaluationCase, value: unknown) {
     id: testCase.id,
     ...score(truePositives, falsePositives, falseNegatives),
     invalidAnchors: valid.filter((isValid) => !isValid).length,
+    coverage: {
+      reviewedFileCount: report.reviewedFileCount ?? null,
+      changedFileCount: report.changedFileCount ?? null,
+      fileListStatus: report.fileListStatus ?? null,
+      rejectedFindingCount: report.rejectedFindings?.length ?? null,
+    },
     matchedLabels: testCase.expected.filter((_, index) => matched.has(index)).map(({ id }) => id),
     missedLabels: testCase.expected.filter((_, index) => !matched.has(index)).map(({ id }) => id),
     falsePositiveIndexes: findings.flatMap((_, index) =>

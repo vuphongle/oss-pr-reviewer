@@ -4,6 +4,8 @@ import { URL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { evaluateManifest, evaluateReport, manifestSchema } from '../src/evaluation/evaluate.js';
+import { reviewPullRequest } from '../src/review/reviewer.js';
+import { findingFixture, pullRequestFixture, resultFixture } from './fixtures.js';
 
 const fixtureDirectory = new URL('../examples/evaluation/', import.meta.url);
 async function readFixture(path: string): Promise<unknown> {
@@ -30,6 +32,66 @@ describe('offline evaluation', () => {
     expect(result.cases[0].falsePositiveIndexes).toEqual([1, 2]);
     expect(result.cases[1].precision).toBeNull();
     expect(result.cases[1].recall).toBeNull();
+  });
+
+  it('distinguishes clean, rejected, incomplete and skipped reviews with the same score', async () => {
+    const testCase = (await manifest()).cases[1];
+    const [source, binary] = pullRequestFixture.files;
+    const score = async (file: typeof source, changedFileCount: number, reject = false) => {
+      const pullRequest = {
+        ...pullRequestFixture,
+        headSha: testCase.reviewedHead,
+        files: [file],
+        changedFileCount,
+      };
+      const execution = await reviewPullRequest(pullRequest, {
+        review: async () =>
+          resultFixture({
+            findings: reject ? [findingFixture({ line: 999 })] : [],
+          }),
+      });
+      const result = evaluateReport(testCase, { pullRequest, ...execution });
+      expect(result).toMatchObject({
+        truePositives: 0,
+        falsePositives: 0,
+        falseNegatives: 0,
+        invalidAnchors: 0,
+      });
+      return result.coverage;
+    };
+    const clean = {
+      reviewedFileCount: 1,
+      changedFileCount: 1,
+      fileListStatus: 'complete',
+      rejectedFindingCount: 0,
+    };
+    expect(await score(source, 1)).toEqual(clean);
+    expect(await score(source, 1, true)).toEqual({ ...clean, rejectedFindingCount: 1 });
+    expect(await score(source, 2)).toEqual({
+      ...clean,
+      changedFileCount: 2,
+      fileListStatus: 'incomplete',
+    });
+    expect(await score(binary, 1)).toEqual({
+      ...clean,
+      reviewedFileCount: 0,
+      rejectedFindingCount: null,
+    });
+  });
+
+  it('reports missing legacy coverage as unknown and rejects malformed counts', async () => {
+    const testCase = (await manifest()).cases[1];
+    const legacy = {
+      pullRequest: { headSha: testCase.reviewedHead },
+      result: resultFixture({ findings: [], riskLevel: 'unknown' }),
+    };
+    expect(evaluateReport(testCase, legacy).coverage).toEqual({
+      reviewedFileCount: null,
+      changedFileCount: null,
+      fileListStatus: null,
+      rejectedFindingCount: null,
+    });
+    expect(() => evaluateReport(testCase, { ...legacy, reviewedFileCount: -1 })).toThrow();
   });
 
   it('uses maximum one-to-one matching for overlapping labels regardless of finding order', async () => {
