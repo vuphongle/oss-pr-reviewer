@@ -1,0 +1,167 @@
+[
+  {
+    "pr": 4,
+    "repeat": 1,
+    "head": "a00b82ab9bc20a046a45319375dc9eebef7415b0",
+    "sha256": "01515f8f1c514462c902817dfc21b5d3c8ef913fba15253a6e6ede92eab88c22",
+    "elapsedMs": 28462,
+    "inputTokens": 6554,
+    "outputTokens": 1804,
+    "costUsd": null,
+    "reviewedFiles": 16,
+    "rejections": 0,
+    "findings": [
+      {
+        "id": "nested-typo",
+        "file": "src/config/repository.ts",
+        "line": 11,
+        "side": "new"
+      }
+    ]
+  },
+  {
+    "pr": 4,
+    "repeat": 2,
+    "head": "a00b82ab9bc20a046a45319375dc9eebef7415b0",
+    "sha256": "01515f8f1c514462c902817dfc21b5d3c8ef913fba15253a6e6ede92eab88c22",
+    "elapsedMs": 104977,
+    "inputTokens": 6554,
+    "outputTokens": 6929,
+    "costUsd": null,
+    "reviewedFiles": 16,
+    "rejections": 0,
+    "findings": [
+      {
+        "id": "nested-typo",
+        "file": "src/config/repository.ts",
+        "line": 11,
+        "side": "new"
+      },
+      {
+        "id": null,
+        "file": "src/cli/index.ts",
+        "line": 39,
+        "side": "new"
+      }
+    ]
+  },
+  {
+    "pr": 23,
+    "repeat": 1,
+    "head": "030bd116bfa0d447323bd6e341a5aba8f035996e",
+    "sha256": "9e83da69bb76548f0c2fc5bdf83db83eca35f1f31d99f33e569873b2f5b0bf45",
+    "elapsedMs": 88938,
+    "inputTokens": 6439,
+    "outputTokens": 5848,
+    "costUsd": null,
+    "reviewedFiles": 15,
+    "rejections": 0,
+    "findings": [
+      {
+        "id": "unknown-severity",
+        "file": "src/review/schema.ts",
+        "line": 3,
+        "side": "new"
+      }
+    ]
+  },
+  {
+    "pr": 23,
+    "repeat": 2,
+    "head": "030bd116bfa0d447323bd6e341a5aba8f035996e",
+    "sha256": "9e83da69bb76548f0c2fc5bdf83db83eca35f1f31d99f33e569873b2f5b0bf45",
+    "elapsedMs": 100095,
+    "inputTokens": 6439,
+    "outputTokens": 6605,
+    "costUsd": null,
+    "reviewedFiles": 15,
+    "rejections": 0,
+    "findings": [
+      {
+        "id": null,
+        "file": "src/cli/commands/review.ts",
+        "line": 33,
+        "side": "new"
+      },
+      {
+        "id": "unknown-severity",
+        "file": "src/review/reviewer.ts",
+        "line": 62,
+        "side": "new"
+      }
+    ]
+  },
+  {
+    "pr": 29,
+    "repeat": 1,
+    "head": "070ffdb78bad5cb6ebb19c59c6491a82ef5d000b",
+    "sha256": "03f45eb531b30c9d17eee87cb38a88d205a067c9fc1b336ec017b1c920e895f6",
+    "elapsedMs": 62369,
+    "inputTokens": 4990,
+    "outputTokens": 4084,
+    "costUsd": null,
+    "reviewedFiles": 10,
+    "rejections": 0,
+    "findings": []
+  },
+  {
+    "pr": 29,
+    "repeat": 2,
+    "head": "070ffdb78bad5cb6ebb19c59c6491a82ef5d000b",
+    "sha256": "03f45eb531b30c9d17eee87cb38a88d205a067c9fc1b336ec017b1c920e895f6",
+    "elapsedMs": 16684,
+    "inputTokens": 4990,
+    "outputTokens": 1066,
+    "costUsd": null,
+    "reviewedFiles": 10,
+    "rejections": 0,
+    "findings": []
+  },
+  {
+    "pr": 30,
+    "repeat": 1,
+    "head": "b7cecc00f6e4095b6be50690edf0be269f5cd612",
+    "sha256": "a63de4d46b2a4f8f6ba1dd4b6ce67de6772d9d0bbdc456e1f8f0c8c33cb82866",
+    "elapsedMs": 120003,
+    "error": "timeout"
+  },
+  {
+    "pr": 30,
+    "repeat": 2,
+    "head": "b7cecc00f6e4095b6be50690edf0be269f5cd612",
+    "sha256": "a63de4d46b2a4f8f6ba1dd4b6ce67de6772d9d0bbdc456e1f8f0c8c33cb82866",
+    "elapsedMs": 39287,
+    "inputTokens": 6973,
+    "outputTokens": 2516,
+    "costUsd": null,
+    "reviewedFiles": 15,
+    "rejections": 0,
+    "findings": []
+  },
+  {
+    "pr": 49,
+    "repeat": 1,
+    "head": "9900ae89579799fabb120fd50cdb534b718f1bee",
+    "sha256": "972193241ee4e0a8f43a9440a3556ed1931497202adb523b8273d24ac59d99ed",
+    "elapsedMs": 22084,
+    "inputTokens": 4351,
+    "outputTokens": 1402,
+    "costUsd": null,
+    "reviewedFiles": 7,
+    "rejections": 0,
+    "findings": []
+  },
+  {
+    "pr": 49,
+    "repeat": 2,
+    "head": "9900ae89579799fabb120fd50cdb534b718f1bee",
+    "sha256": "972193241ee4e0a8f43a9440a3556ed1931497202adb523b8273d24ac59d99ed",
+    "elapsedMs": 100161,
+    "inputTokens": 4351,
+    "outputTokens": 6589,
+    "costUsd": null,
+    "reviewedFiles": 7,
+    "rejections": 0,
+    "findings": []
+  }
+]

@@ -2,7 +2,7 @@
 
 Unit tests establish deterministic parsing, batching, filtering, and output behavior. They do **not** establish model accuracy, security coverage, or production latency/cost. This offline scorer compares **supplied saved JSON reports** with supplied labels; it never calls GitHub/OpenAI or generates predictions.
 
-See the [historical PR quality set](../examples/evaluation/history/README.md) for independently verified labels, exact input reconstruction and the held-out protocol.
+See the [historical PR quality set](../examples/evaluation/history/README.md) for independently verified labels, exact input reconstruction and the held-out protocol. The [first live comparison](../examples/evaluation/history/run-01/README.md) includes sanitized observations for offline scoring.
 
 ## Run the synthetic starter
 
@@ -20,7 +20,7 @@ For machine-readable stdout without npm's script banner:
 node dist/evaluation/cli.js examples/evaluation/synthetic-manifest.json > evaluation.json
 ```
 
-All starter cases, labels, and reports under [examples/evaluation](../examples/evaluation/) are **hand-written SYNTHETIC fixtures**, not real PRs, model responses, or confirmed issue labels. The example deliberately includes one correct match, a duplicate, an invalid anchor, a missed expected issue, and a clean case. Its computed totals are TP=1, FP=2, FN=1, invalid anchors=1, precision=1/3, recall=1/2. Those numbers demonstrate scorer behavior only; they are not model performance. Latency, token usage, and cost are unavailable (`null`).
+The cases, labels and reports referenced by the [starter manifest](../examples/evaluation/synthetic-manifest.json) are **hand-written SYNTHETIC fixtures**, not real PRs, model responses, or confirmed issue labels. The example deliberately includes one correct match, a duplicate, an invalid anchor, a missed expected issue, and a clean case. Its computed totals are TP=1, FP=2, FN=1, invalid anchors=1, precision=1/3, recall=1/2. Those numbers demonstrate scorer behavior only; they are not model performance. Latency, token usage, and cost are unavailable (`null`).
 
 ## Supply your own reports and labels
 
