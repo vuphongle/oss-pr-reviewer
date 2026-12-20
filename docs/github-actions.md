@@ -21,7 +21,7 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@fc16f2cce9b2c9fa06573bf4c5570a248eab65f7
+      - uses: vuphongle/oss-pr-reviewer@8839bf05fa985e96cc322e908564d2063ddeb5a9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@fc16f2cce9b2c9fa06573bf4c5570a248eab65f7
+  - uses: vuphongle/oss-pr-reviewer@8839bf05fa985e96cc322e908564d2063ddeb5a9
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -82,7 +82,7 @@ The Action is advisory. A high or critical finding does not fail the job; config
 
 ### Incremental summaries
 
-Use a reviewed revision that includes `review-scope` and `since-head`. The older pins above predate these inputs. Check `action.yml` before use because an older Action may ignore unknown inputs and review the entire eligible diff.
+Use the pinned revision above or a later reviewed revision that includes `review-scope` and `since-head`. Check `action.yml` before use because an older Action may ignore unknown inputs and review the entire eligible diff.
 
 Use a trusted prior step that supplies the SHA of a successful review of this PR. Add these inputs to the summary step's `with` block and leave `post-comment` disabled.
 

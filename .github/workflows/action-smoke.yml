@@ -58,3 +58,24 @@ jobs:
           report="$RUNNER_TEMP/oss-pr-reviewer-report.md"
           grep -Fxq -- "- Reviewed head: \`${HEAD_SHA}\`" "$report"
           grep -Fq 'Synthetic response from the runner-local fixture.' "$report"
+      - name: Recheck the same reviewed head in incremental mode
+        id: incremental
+        uses: ./
+        with:
+          github-token: ${{ github.token }}
+          provider: openai-compatible
+          base-url: ${{ steps.fixture.outputs.url }}
+          model: local-fixture
+          auth-mode: none
+          review-scope: incremental
+          since-head: ${{ github.event.pull_request.head.sha }}
+      - name: Check incremental scope and zero new review batches
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMENT_ACTION: ${{ steps.incremental.outputs.comment-action }}
+        run: |
+          test "$COMMENT_ACTION" = skipped
+          report="$RUNNER_TEMP/oss-pr-reviewer-report.md"
+          grep -Fq "Partial review of current PR patches for files changed since $HEAD_SHA." "$report"
+          grep -Fxq -- '- Files reviewed: 0' "$report"
+          grep -Fq 'No provider review ran' "$report"
