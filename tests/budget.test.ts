@@ -4,6 +4,7 @@ import {
   createBatches,
   DEFAULT_REVIEW_BUDGET,
   getUsableDiffCharacters,
+  SYSTEM_PROMPT_CHARACTER_RESERVE,
 } from '../src/review/batching.js';
 import { parseRepositoryConfig } from '../src/config/repository.js';
 import { buildReviewPrompt, REVIEW_SYSTEM_PROMPT } from '../src/review/prompt.js';
@@ -20,6 +21,23 @@ describe('review context budgeting', () => {
         reservedResponseCharacters: 30,
       }),
     ).toBe(50);
+  });
+
+  it('fits the system instructions and fixed headers inside the batching reserve', () => {
+    const prompt = buildReviewPrompt(
+      {
+        ...pullRequestFixture,
+        owner: 'a'.repeat(39),
+        repository: 'b'.repeat(100),
+        number: Number.MAX_SAFE_INTEGER,
+        title: '',
+        body: '',
+      },
+      { files: [], characterCount: 0 },
+    );
+    expect(REVIEW_SYSTEM_PROMPT.length + prompt.length).toBeLessThanOrEqual(
+      SYSTEM_PROMPT_CHARACTER_RESERVE,
+    );
   });
 
   it('uses a deterministic default budget', () => {
