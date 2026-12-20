@@ -1,16 +1,20 @@
 # Roadmap
 
-## Multi-provider milestone
+[Issue #48](https://github.com/vuphongle/oss-pr-reviewer/issues/48) tracks implementation, acceptance checks, open risks and release evidence. The version in the checkout identifies the candidate. Use a reviewed commit when trying features that have not shipped in a tag.
 
-1. Keep the review contract stable and isolate provider selection from GitHub and review policy.
-2. Add an OpenAI-compatible Chat Completions adapter for gateways and local inference.
-3. Normalize failures and optional execution metrics without changing report serialization.
-4. Expose the same options through CLI and Action inputs. Test legacy and compatible paths independently.
+## Available in the checkout
 
-## Later milestones
+- The CLI and Action use a shared [review contract](multi-provider-architecture.md). OpenAI remains the default. Compatible gateways and native Anthropic Messages require explicit selection.
+- The CLI supports [previews and incremental review](../README.md#review-files-changed-since-a-previous-review). Incremental reviews select files by commit comparison and retain their current PR patches. The Action still reviews the full eligible diff.
+- [Offline evaluation](evaluation.md) reports file coverage and rejected finding counts separately from label matching.
 
-- Add native adapters when protocol-specific features justify them. Anthropic Messages is implemented. Gemini GenerateContent is a candidate.
-- Improve evidence quality, incremental reviews and evaluation using real, approved review examples.
-- Before changing JSON, define an opt-in versioned format, keep the existing serializer available and test readers against both formats. Document migration before changing defaults.
+## Next milestones
 
-Multi-model review, automatic benchmarking, external plugins and cross-provider fallback are outside this milestone.
+1. Complete the [release checklist](../CONTRIBUTING.md#release-checklist) for the intended revision. Keep packaged CLI tests, hosted Action publication and live provider evidence separate.
+2. Curate consented, independently adjudicated PR examples, including clean cases. Measure false positives and misses before changing the review prompt or adding context.
+3. Evaluate incremental review in CI only after defining how to trust a previous review and communicate findings outside the selected files.
+4. Add a native adapter when a concrete integration needs a protocol feature the existing adapters cannot provide.
+
+Before changing the review JSON contract, define an opt-in versioned format, keep the existing serializer available and test readers against both formats. Document migration before changing defaults.
+
+Multi-model review, automatic benchmarking, external plugins and cross-provider fallback remain out of scope.

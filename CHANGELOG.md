@@ -10,7 +10,7 @@
 - Added opt-in native Anthropic Messages reviews to the CLI and GitHub Action. Set an explicit model and a dedicated Anthropic key. Errors never switch providers or output modes.
 - Kept the highest severity among duplicate findings and preserved distinct diff sides. Markdown now states when no provider review ran.
 
-## 0.5.0
+## 0.5.0 (in preparation)
 
 - Updated Vitest to 4.1.12 and refreshed the lockfile to address development dependency advisories.
 - Updated the runtime validator to Zod 4.6.7 for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Programmatic consumers of exported schemas should use Zod 4.
