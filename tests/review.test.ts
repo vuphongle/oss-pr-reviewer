@@ -244,6 +244,26 @@ describe('review pipeline', () => {
     );
   });
 
+  it('preserves the first observed failure when another in-flight batch fails later', async () => {
+    const files = ['slow.ts', 'fast.ts'].map((path) => ({ ...pullRequestFixture.files[0], path }));
+    const first = new Error('fast batch failed');
+    const provider: ReviewProvider = {
+      review: async ({ batch }) => {
+        if (batch.files[0].path === 'fast.ts') throw first;
+        // Let the second worker reject before this earlier batch finishes.
+        await Promise.resolve();
+        throw new Error('slow batch failed');
+      },
+    };
+
+    await expect(
+      reviewPullRequest({ ...pullRequestFixture, files, changedFileCount: 2 }, provider, 'low', {
+        ...DEFAULT_REPOSITORY_CONFIG,
+        context: { maxFilesPerBatch: 1 },
+      }),
+    ).rejects.toBe(first);
+  });
+
   it('stops scheduling new batches after the first provider failure', async () => {
     const files = Array.from({ length: 10 }, (_, index) => ({
       path: `batch-${index}.ts`,

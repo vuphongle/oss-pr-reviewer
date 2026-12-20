@@ -141,6 +141,7 @@ async function reviewBatches(
           reviewBudget,
         });
       } catch (error) {
+        if (failed) return;
         failed = true;
         firstError = error;
         return;
