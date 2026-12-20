@@ -1,7 +1,7 @@
 import { retry } from '../shared/retry.js';
 import type { ReviewResult } from '../types.js';
 import { ProviderError } from './errors.js';
-import { completionUsage, type ProviderExecutionMetadata } from './usage.js';
+import { completionUsage, type ProviderExecutionMetadata, type ProviderUsage } from './usage.js';
 
 export interface ReviewRequestOptions {
   maxRetries?: number;
@@ -34,6 +34,7 @@ export async function executeChat<T>(
   request: () => Promise<T>,
   normalize: (error: unknown) => ProviderError,
   parse: (response: T) => ReviewResult,
+  readUsage: (response: T) => ProviderUsage | undefined = completionUsage,
 ) {
   const started = Date.now();
   const metadata: ProviderExecutionMetadata = { provider, model, attempts: 0, durationMs: 0 };
@@ -68,7 +69,7 @@ export async function executeChat<T>(
         return true;
       },
     );
-    metadata.usage = completionUsage(response);
+    metadata.usage = readUsage(response);
     return parse(response);
   } catch (error) {
     const failure = error instanceof ProviderError ? error : normalize(error);

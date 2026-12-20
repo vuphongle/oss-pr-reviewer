@@ -34,6 +34,18 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       return;
     }
     const result = { summary: 'Local E2E result', riskLevel: 'unknown', findings: [] };
+    if (req.url === '/anthropic/messages') {
+      assert.equal(req.headers['x-api-key'], 'native-only');
+      assert.equal(req.headers.authorization, undefined);
+      res.end(
+        JSON.stringify({
+          type: 'message',
+          stop_reason: 'end_turn',
+          content: [{ type: 'text', text: JSON.stringify(result) }],
+        }),
+      );
+      return;
+    }
     res.end(
       JSON.stringify({
         choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(result) } }],
@@ -54,6 +66,7 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     const fetch = globalThis.fetch;
     globalThis.fetch=async (url,init)=>{
       const {origin,pathname}=new URL(url);
+      if(String(url)==='https://api.anthropic.com/v1/messages') return fetch('${root}/anthropic/messages',init);
       if(origin==='${root}') return fetch(url,init);
       if(origin!=='https://api.github.com') throw Error('Unexpected network request');
       if(pathname.endsWith('/pulls/1')) return Response.json({base:{sha:'base'},head:{sha:'head'},changed_files:1,title:'Example'});
@@ -123,6 +136,7 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       model: 'custom',
       'token-parameter': 'max_completion_tokens',
     },
+    anthropic: { provider: 'anthropic', 'anthropic-api-key': 'native-only', model: 'test-native' },
   })) {
     const env = {
       RUNNER_TEMP: dir,
@@ -141,6 +155,10 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     assert.equal((await readFile(env.GITHUB_STEP_SUMMARY, 'utf8')).trim(), legacy.stdout.trim());
     assert.match(await readFile(env.GITHUB_OUTPUT, 'utf8'), /comment-action<<.*\nskipped/);
   }
+  const native = await cli(['--provider', 'anthropic', '--model', 'test-native'], {
+    ANTHROPIC_API_KEY: 'native-only',
+  });
+  assert.equal(native.stdout, legacy.stdout);
   assert.equal(requests[4].body.max_completion_tokens, 4096);
   assert.equal(requests[0].body.model, requests[3].body.model);
   await assert.rejects(
@@ -159,8 +177,11 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       ['/gateway/chat/completions', 'Bearer gateway-key'],
       ['/legacy/chat/completions', 'Bearer legacy-key'],
       ['/gateway/chat/completions', 'Bearer gateway-key'],
+      ['/anthropic/messages', undefined],
+      ['/anthropic/messages', undefined],
       ['/fail/chat/completions', 'Bearer gateway-key'],
     ],
   );
-  for (const request of requests) assert.match(request.body.messages[1].content, /syntheticPatch/);
+  for (const request of requests)
+    assert.match(request.body.messages.at(-1).content, /syntheticPatch/);
 });

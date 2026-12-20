@@ -26,11 +26,17 @@ program
   .option('--url <url>', 'GitHub pull request URL')
   .option('--output <path>', 'write report to a file instead of only stdout')
   .option('--output-format <format>', 'report format (markdown, json)', 'markdown')
-  .option('--provider <name>', 'review provider (openai, openai-compatible)')
-  .option('--model <model-name>', 'provider model ID (required for compatible endpoints)')
+  .option('--provider <name>', 'review provider (openai, openai-compatible, anthropic)')
+  .option(
+    '--model <model-name>',
+    'provider model ID (required for compatible and Anthropic endpoints)',
+  )
   .option('--base-url <url>', 'compatible API root including any version prefix')
   .option('--auth-mode <mode>', 'compatible authentication (bearer, none)')
-  .option('--response-format <mode>', 'compatible model response (json-object, prompt)')
+  .option(
+    '--response-format <mode>',
+    'model output (compatible: json-object or prompt, Anthropic: json-schema or prompt)',
+  )
   .option('--token-parameter <name>', 'compatible output cap (max_tokens, max_completion_tokens)')
   .option('--temperature <value>', 'compatible temperature (omit, 0)')
   .option('--max-batches <number>', 'maximum total AI review batches (default: 20)', Number)

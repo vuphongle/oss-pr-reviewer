@@ -9,7 +9,7 @@
 
 ## Later milestones
 
-- Add native adapters when protocol-specific features justify them. Candidates include Anthropic Messages and Gemini GenerateContent.
+- Add native adapters when protocol-specific features justify them. Anthropic Messages is implemented. Gemini GenerateContent is a candidate.
 - Improve evidence quality, incremental reviews and evaluation using real, approved review examples.
 - Before changing JSON, define an opt-in versioned format, keep the existing serializer available and test readers against both formats. Document migration before changing defaults.
 

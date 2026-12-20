@@ -1,6 +1,6 @@
 # oss-pr-reviewer
 
-Review one GitHub pull request with OpenAI or an OpenAI-compatible endpoint and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
+Review one GitHub pull request with OpenAI, an OpenAI-compatible endpoint or Anthropic and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
 
 Requires Node.js 20 or newer. The checkout is version 0.5.0; this repository has not published the package to npm. Use the built CLI from a checkout:
 
@@ -36,6 +36,17 @@ node dist/cli/index.js review --repo owner/repository --pr 123 \
 ```
 
 See [local inference and provider settings](docs/configuration.md#provider-settings), [architecture](docs/multi-provider-architecture.md), [adding an adapter](docs/provider-development-guide.md) and [roadmap](docs/roadmap.md). The reviewer never switches providers on failure. Check the gateway's own routing policy before sending patches.
+
+### Anthropic Messages
+
+Set `ANTHROPIC_API_KEY` in the environment and choose a model ID available to your account.
+
+```bash
+node dist/cli/index.js review --repo owner/repository --pr 123 \
+  --provider anthropic --model your-model-id
+```
+
+See [native Messages configuration](docs/configuration.md#anthropic-messages) for structured outputs, credential isolation and supported response modes.
 
 ### Reading a report
 

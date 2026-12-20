@@ -8,8 +8,11 @@ inputs:
   openai-api-key:
     description: Required for the default OpenAI adapter.
     required: false
+  anthropic-api-key:
+    description: Dedicated Anthropic API key for the native Messages adapter.
+    required: false
   provider:
-    description: Review adapter (openai or openai-compatible).
+    description: Review adapter (openai, openai-compatible or anthropic).
     required: false
   api-key:
     description: Compatible endpoint bearer secret. Never falls back to openai-api-key.
@@ -18,13 +21,13 @@ inputs:
     description: Compatible endpoint API root including its version prefix.
     required: false
   model:
-    description: Model ID. Required for compatible endpoints.
+    description: Model ID. Required for compatible and Anthropic endpoints.
     required: false
   auth-mode:
     description: Compatible endpoint authentication (bearer or none).
     required: false
   response-format:
-    description: Compatible response mode (json-object or prompt).
+    description: Model response mode (json-object for compatible, json-schema for Anthropic, or prompt for either).
     required: false
   token-parameter:
     description: Compatible output cap field (max_tokens or max_completion_tokens).
@@ -67,6 +70,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
         OPENAI_API_KEY: ${{ inputs.openai-api-key }}
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
         ACTION_PROVIDER: ${{ inputs.provider }}
         ACTION_API_KEY: ${{ inputs.api-key }}
         ACTION_BASE_URL: ${{ inputs.base-url }}
