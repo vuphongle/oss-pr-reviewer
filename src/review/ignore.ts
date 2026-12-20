@@ -14,7 +14,7 @@ export function filterIgnoredFiles(files: ChangedFile[], patterns: string[]): Ig
   const skipped: SkippedFile[] = [];
 
   for (const file of files) {
-    if (isIgnored(file.path)) {
+    if (isIgnored(file.path) || (file.previousPath && isIgnored(file.previousPath))) {
       skipped.push({ path: file.path, reason: 'ignored by repository configuration' });
     } else {
       kept.push(file);
