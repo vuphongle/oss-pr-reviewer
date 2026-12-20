@@ -90,7 +90,7 @@ with:
   model: ${{ vars.REVIEW_MODEL }}
 ```
 
-Use trusted workflow configuration for the URL and model. The Action does not inherit the CLI provider profile. Fork events require the selected provider secret, even for a local server. See [provider settings](configuration.md#provider-settings) for transport limits.
+Use trusted workflow configuration for the URL and model. The Action does not inherit the CLI provider profile. The Action accepts `auth-mode: none` only when the event confirms both repositories match the PR repository. Fork events require the selected provider secret. See [provider settings](configuration.md#provider-settings) for transport limits.
 
 ## Permissions and Secrets
 

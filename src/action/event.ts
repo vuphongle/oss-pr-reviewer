@@ -5,7 +5,7 @@ const supportedActions = new Set(['opened', 'synchronize', 'reopened']);
 export interface PullRequestEvent {
   url: string;
   number: number;
-  isFork: boolean;
+  isFork: boolean | undefined;
   headSha: string;
 }
 
@@ -40,7 +40,10 @@ export function parsePullRequestEvent(value: unknown): PullRequestEvent {
   }
   const baseName = event.pull_request.base?.repo?.full_name;
   const headName = event.pull_request.head?.repo?.full_name;
+  const expectedBase = `${parsed.repository.owner}/${parsed.repository.repository}`;
   const isFork =
-    typeof baseName === 'string' && typeof headName === 'string' && baseName !== headName;
+    baseName === expectedBase && typeof headName === 'string' && headName.trim()
+      ? baseName !== headName
+      : undefined;
   return { url: event.pull_request.html_url, number: parsed.number, isFork, headSha };
 }

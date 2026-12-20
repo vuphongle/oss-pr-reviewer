@@ -26,4 +26,4 @@ Only the latest release line is actively supported. Security fixes may be backpo
 
 The chosen endpoint receives PR metadata, rendered guidance and patches. Configure it only through trusted operator inputs. Use a dedicated `OSS_PR_REVIEWER_API_KEY` or Action `api-key` for compatible endpoints. The compatible adapter ignores OpenAI SDK credentials and headers. The legacy OpenAI adapter still honors SDK environment settings such as `OPENAI_BASE_URL`. Review those settings before using a new runner.
 
-The reviewer rejects redirects and never falls back across providers or models. A gateway can still route requests internally. Pin the backend and disable fallback in the gateway when required. Keep unauthenticated services isolated. The Action blocks unauthenticated fork reviews.
+The reviewer rejects redirects and never falls back across providers or models. A gateway can still route requests internally. Pin the backend and disable fallback in the gateway when required. Keep unauthenticated services isolated. The Action allows unauthenticated reviews only for verified same-repository events.

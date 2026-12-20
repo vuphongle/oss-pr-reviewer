@@ -125,7 +125,7 @@ describe('GitHub pull request event', () => {
     ).toEqual({
       url: 'https://github.com/octo/project/pull/12',
       number: 12,
-      isFork: false,
+      isFork: undefined,
       headSha: 'head-sha',
     });
   });
@@ -156,6 +156,22 @@ describe('GitHub pull request event', () => {
         },
       }).isFork,
     ).toBe(false);
+  });
+
+  it('allows no-auth only when the event confirms both repositories match the PR', () => {
+    const repo = { full_name: 'octo/project' };
+    const event = (headRepo: typeof repo | null) =>
+      parsePullRequestEvent({
+        action: 'opened',
+        pull_request: {
+          html_url: 'https://github.com/octo/project/pull/12',
+          base: { repo },
+          head: { repo: headRepo, sha: 'head-sha' },
+        },
+      });
+    const environment = { ACTION_PROVIDER: 'openai-compatible', ACTION_AUTH_MODE: 'none' };
+    expect(() => assertActionCredentialsAvailable(event(null), environment)).toThrow(/verified/);
+    expect(() => assertActionCredentialsAvailable(event(repo), environment)).not.toThrow();
   });
 
   it('explains why fork workflows cannot review without an OpenAI secret', () => {
