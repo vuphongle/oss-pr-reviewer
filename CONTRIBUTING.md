@@ -55,3 +55,7 @@ The checkout is version 0.5.0 and this repository has not published the package 
 6. Confirm the version does not collide with an existing npm release/tag and that the intended `v<version>` Git tag points to the reviewed commit. Create/push the tag and publish the tarball only as the authorized release action; neither `npm pack` nor a GitHub tag publishes to npm. Verify the resulting package/tag and update Action examples to the actual released version or reviewed commit. Do not move an existing release tag silently.
 
 Record which checks were automated, which live smoke tests were performed, and any remaining manual gaps in release notes. Keep publication separate from preparing/reviewing the candidate.
+
+## Hosted Action smoke test
+
+For same-repository PRs changing the Action, its entry points or the smoke fixture, [the smoke workflow](.github/workflows/action-smoke.yml) runs the local composite on a real GitHub runner. It uses read-only GitHub permissions and a loopback fixture. It checks the reviewed head, synthetic summary text in the local report and skipped comment outputs. The Actions job summary is available for visual inspection. This covers neither live model accuracy nor permission to publish comments. Fork PRs use the existing offline tests.
