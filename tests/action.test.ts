@@ -6,6 +6,7 @@ import {
   parseActionInputs,
   redactSecrets,
 } from '../src/action/inputs.js';
+import { DEFAULT_MODEL } from '../src/ai/client.js';
 import { parsePullRequestEvent } from '../src/action/event.js';
 import { writeActionReport } from '../src/action/output.js';
 import { writeActionOutput } from '../src/action/output.js';
@@ -25,6 +26,11 @@ import { URL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 
 describe('GitHub Action inputs', () => {
+  it('defaults to the same model as the CLI and provider', async () => {
+    const action = parseYaml(await readTextFile(new URL('../action.yml', import.meta.url), 'utf8'));
+    expect(action.inputs.model.default).toBe(DEFAULT_MODEL);
+  });
+
   it('parses required credentials and optional review settings', () => {
     expect(
       parseActionInputs({

@@ -10,7 +10,7 @@ const input = {
 };
 const completion = {
   id: 'completion-test',
-  model: 'gpt-4o-mini',
+  model: 'gpt-6-luna',
   choices: [
     {
       finish_reason: 'stop',
@@ -48,11 +48,30 @@ describe('OpenAI SDK HTTP boundary', () => {
     await provider.review(input);
     await provider.review(input);
     const request = JSON.parse(fetch.mock.calls[0][1].body);
-    expect(request).toMatchObject({ model: 'gpt-4o-mini', max_completion_tokens: 4096 });
+    expect(request).toMatchObject({
+      model: 'gpt-6-luna',
+      reasoning_effort: 'none',
+      temperature: 0,
+      response_format: { type: 'json_object' },
+      max_completion_tokens: 4096,
+    });
     expect(request.messages[0].role).toBe('system');
     expect(request.messages[1].role).toBe('user');
     expect(onUsage).toHaveBeenCalledExactlyOnceWith(usage);
   });
+
+  it.each(['gpt-6-luna', 'gpt-4o-mini', 'custom-model'])(
+    'only disables reasoning for an explicit Luna model (override: %s)',
+    async (model) => {
+      const fetch = vi.fn().mockResolvedValue(globalThis.Response.json(completion));
+      const client = new OpenAI({ apiKey: 'test-key', fetch });
+      await new OpenAiReviewProvider('test-key', model, client).review(input);
+      const request = JSON.parse(fetch.mock.calls[0][1].body);
+      expect(request).toMatchObject({ model, temperature: 0 });
+      if (model === 'gpt-6-luna') expect(request.reasoning_effort).toBe('none');
+      else expect(request).not.toHaveProperty('reasoning_effort');
+    },
+  );
 
   it.each([
     ['retry-after-ms', '250', 250],
@@ -124,7 +143,7 @@ describe('OpenAI SDK HTTP boundary', () => {
       maxCompletionTokens: 512,
     }).review(input);
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       max_completion_tokens: 512,
     });
   });
