@@ -3,7 +3,10 @@
 ## Unreleased
 
 - Added per-case file coverage and rejected finding counts to offline evaluation. Existing scores and review reports are unchanged.
+- Bundled the tested Octokit dependency tree so fresh CLI installs work with strict Node 20 engine checks. CI installs the same archive on Node 20 and 22.
+- Apply repository ignores to both paths of a rename, stop on unreadable configuration and suppress raw GitHub API errors.
 - Added opt-in native Anthropic Messages reviews to the CLI and GitHub Action. Set an explicit model and a dedicated Anthropic key. Errors never switch providers or output modes.
+- Kept the highest severity among duplicate findings and preserved distinct diff sides. Markdown now states when no provider review ran.
 
 ## 0.5.0
 

@@ -77,8 +77,8 @@ function splitReport(report: string): ReportSections {
   if (current.length > 0) findingBlocks.push(current);
 
   const findings = findingBlocks
-    .map((block) => block.join('\n').trim())
-    .filter((block) => block.length > 0 && !/^No significant issues/.test(block));
+    .filter((block) => block.some((line) => line.startsWith('### ')))
+    .map((block) => block.join('\n').trim());
   const findingsIntro = findingBlocks
     .filter((block) => !block.some((line) => line.startsWith('### ')))
     .map((block) => block.join('\n').trim())

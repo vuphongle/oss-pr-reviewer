@@ -16,7 +16,7 @@ These are different outcomes:
 | Patches reviewed; provider returned zero findings              | Positive batch/reviewed counts, no final findings. A review ran.                                                               |
 | Patches reviewed; every finding was below the minimum severity | Positive batch/reviewed counts, no final findings. A review ran and filtering removed its findings.                            |
 
-All three currently produce `riskLevel: unknown`. Risk alone cannot tell them apart. The report does not retain pre-filter finding counts, so the latter two cannot be distinguished reliably from its structured fields. The Markdown sentence “No significant issues were identified in the reviewed diff” also appears for all empty-finding reports; check counts, skips, and coverage rather than treating this sentence as proof of review or correctness.
+All three currently produce `riskLevel: unknown`. Risk alone cannot tell them apart. The report does not retain pre-filter finding counts, so the latter two cannot be distinguished reliably from its structured fields. Markdown explicitly states when no provider review ran or when empty results include rejected findings. Check counts, skips, and coverage before interpreting an empty report.
 
 Risk is the highest surviving finding severity, or `unknown` if none survive. It does not incorporate omitted context or establish merge readiness. `--min-severity` filters deterministically after validation and deduplication.
 
@@ -24,7 +24,7 @@ Risk is the highest surviving finding severity, or `unknown` if none survive. It
 
 Severity is `critical`, `high`, `medium`, or `low`; findings cannot use `unknown`. Categories are `bug`, `security`, `regression`, `breaking-change`, `tests`, `error-handling`, and `maintainability`.
 
-Each finding contains `severity`, `category`, `title`, `file`, `line` (positive integer or `null`), `explanation`, and `recommendation`. Duplicate findings with the same file, line, title, and category are removed. Schema validation checks shape; it does not prove that a claim is correct. Maintainers should verify each file/line anchor against the exact reviewed head and check the source evidence. The [offline evaluator](evaluation.md) can check supplied anchor labels independently.
+Each finding contains `severity`, `category`, `title`, `file`, `line` (positive integer or `null`), `explanation`, and `recommendation`. Findings with the same canonical file, line, diff side, case-insensitive title, and category are grouped before severity filtering. Each group retains its first position and the full finding with the highest severity. Ties keep the first such finding. Schema validation checks shape; it does not prove that a claim is correct. Maintainers should verify each file/line anchor against the exact reviewed head and check the source evidence. The [offline evaluator](evaluation.md) can check supplied anchor labels independently.
 
 ## Coverage and context
 
