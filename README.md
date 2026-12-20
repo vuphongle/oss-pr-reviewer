@@ -25,6 +25,17 @@ node dist/cli/index.js review --help
 
 The default OpenAI adapter in the CLI and Action uses `gpt-6-luna`. Use `--model` or the Action's `model` input to override it. OpenAI [retires `gpt-4o-mini` on January 14, 2027](https://developers.openai.com/api/docs/deprecations). For workflows pinned to `v0.4.0`, follow the [Action upgrade instructions](docs/github-actions.md#enable-the-action).
 
+### Preview a review
+
+```bash
+node dist/cli/index.js review --repo owner/repository --pr 123 --dry-run
+node dist/cli/index.js review --repo owner/repository --pr 123 --dry-run --output-format json --output plan.json
+```
+
+`--dry-run` reads the PR and trusted base configuration from GitHub. It skips provider setup and requires no model or provider key. The preview shows the base and head commits, file list completeness, selected paths by batch, skipped files and reasons. It enforces the same `--max-batches` limit as a review. JSON previews omit patches and PR descriptions but still include file paths.
+
+A preview does not validate provider access or reserve the head commit. A later review reads GitHub again.
+
 ### OpenAI-compatible gateway
 
 Set `OSS_PR_REVIEWER_API_KEY` to the gateway's dedicated secret. Supply the API root and model explicitly.

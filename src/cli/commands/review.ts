@@ -8,9 +8,11 @@ import { GithubClient } from '../../github/client.js';
 import type { RepositoryFileReader } from '../../config/repository.js';
 import { parsePullRequestUrl, parseRepository } from '../../github/types.js';
 import { renderMarkdown } from '../../report/markdown.js';
+import { renderPreview } from '../../report/preview.js';
 import { renderJson } from '../../report/json.js';
 import {
   DEFAULT_MAX_REVIEW_BATCHES,
+  planReview,
   reviewPullRequest,
   validateMaxBatches,
 } from '../../review/reviewer.js';
@@ -32,47 +34,68 @@ export interface ReviewCommandOptions extends ProviderSettings {
   provider?: ReviewProvider;
 }
 
-export async function executeReview(options: ReviewCommandOptions): Promise<string> {
-  return (await executeReviewWithMetadata(options)).report;
-}
-
-export async function executeReviewWithMetadata(
-  options: ReviewCommandOptions,
-): Promise<{ report: string; data: ReviewReportData }> {
+function prepareInput(options: ReviewCommandOptions) {
   const input = resolveInput(options);
   const maxBatches = options.maxBatches ?? DEFAULT_MAX_REVIEW_BATCHES;
   validateMaxBatches(maxBatches);
   const config = loadConfig();
-  const provider =
-    options.provider ?? createReviewProvider(resolveProviderSettings(options), config);
   const github = options.github ?? new GithubClient({ token: config.githubToken });
-  const pullRequest = await github.getPullRequest(input.repository, input.number);
+  return { ...input, maxBatches, config, github };
+}
+
+async function loadContext({ repository, number, github }: ReturnType<typeof prepareInput>) {
+  const pullRequest = await github.getPullRequest(repository, number);
   const repositoryConfig = await loadRepositoryConfig(github, {
     owner: pullRequest.owner,
     repository: pullRequest.repository,
     ref: pullRequest.baseSha,
   });
+  return { pullRequest, repositoryConfig };
+}
+
+export async function executeReview(
+  options: ReviewCommandOptions & { dryRun?: boolean },
+): Promise<string> {
+  if (!options.dryRun) return (await executeReviewWithMetadata(options)).report;
+
+  const input = prepareInput(options);
+  const { pullRequest, repositoryConfig } = await loadContext(input);
+  const plan = planReview(pullRequest, repositoryConfig, input.maxBatches);
+  const report = renderPreview(pullRequest, plan, input.maxBatches, options.outputFormat);
+  await writeReport(options.output, report);
+  return report;
+}
+
+export async function executeReviewWithMetadata(
+  options: ReviewCommandOptions,
+): Promise<{ report: string; data: ReviewReportData }> {
+  const input = prepareInput(options);
+  const provider =
+    options.provider ?? createReviewProvider(resolveProviderSettings(options), input.config);
+  const { pullRequest, repositoryConfig } = await loadContext(input);
   const execution = await reviewPullRequest(
     pullRequest,
     provider,
     resolveMinimumSeverity(options.minSeverity, repositoryConfig),
     repositoryConfig,
-    maxBatches,
+    input.maxBatches,
   );
   const data: ReviewReportData = { pullRequest, ...execution };
   const report = renderReport(data, options.outputFormat ?? 'markdown');
 
-  if (options.output) {
-    try {
-      await writeFile(options.output, report, 'utf8');
-    } catch (error) {
-      throw new Error(
-        `Could not write report to '${options.output}': ${error instanceof Error ? error.message : 'unknown filesystem error'}`,
-      );
-    }
-  }
-
+  await writeReport(options.output, report);
   return { report, data };
+}
+
+async function writeReport(output: string | undefined, report: string) {
+  if (!output) return;
+  try {
+    await writeFile(output, report, 'utf8');
+  } catch (error) {
+    throw new Error(
+      `Could not write report to '${output}': ${error instanceof Error ? error.message : 'unknown filesystem error'}`,
+    );
+  }
 }
 
 export function renderReport(

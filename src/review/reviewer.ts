@@ -36,16 +36,14 @@ export function validateMaxBatches(value: number): void {
   }
 }
 
-export async function reviewPullRequest(
+export function planReview(
   pullRequest: PullRequest,
-  provider: ReviewProvider,
-  minimumSeverity: Severity = 'low',
   repositoryConfig: RepositoryConfig = DEFAULT_REPOSITORY_CONFIG,
   maxBatches = DEFAULT_MAX_REVIEW_BATCHES,
-): Promise<ReviewExecution> {
+) {
   validateMaxBatches(maxBatches);
   const truncatedFileCount = Math.max(0, pullRequest.changedFileCount - pullRequest.files.length);
-  const fileListStatus =
+  const fileListStatus: ReviewExecution['fileListStatus'] =
     pullRequest.changedFileCount === pullRequest.files.length ? 'complete' : 'incomplete';
   const ignored = filterIgnoredFiles(pullRequest.files, repositoryConfig.ignore.paths);
   const normalized = normalizeFiles(ignored.files);
@@ -58,32 +56,49 @@ export async function reviewPullRequest(
   }
   const skippedFiles = [...ignored.skipped, ...normalized.skipped, ...batched.skipped];
 
-  if (batched.batches.length === 0) {
+  return {
+    batches: batched.batches,
+    reviewBudget,
+    coverage: {
+      skippedFiles,
+      reviewedFileCount: normalized.reviewable.length - batched.skipped.length,
+      changedFileCount: pullRequest.changedFileCount,
+      fileListStatus,
+      truncatedFileCount,
+      ignoredFileCount: ignored.skipped.length,
+      batchCount: batched.batches.length,
+    },
+  };
+}
+
+export async function reviewPullRequest(
+  pullRequest: PullRequest,
+  provider: ReviewProvider,
+  minimumSeverity: Severity = 'low',
+  repositoryConfig: RepositoryConfig = DEFAULT_REPOSITORY_CONFIG,
+  maxBatches = DEFAULT_MAX_REVIEW_BATCHES,
+): Promise<ReviewExecution> {
+  const { batches, reviewBudget, coverage } = planReview(pullRequest, repositoryConfig, maxBatches);
+  if (batches.length === 0) {
     return {
       result: {
         summary: 'No reviewable text patches were available in this pull request.',
         riskLevel: 'unknown',
         findings: [],
       },
-      skippedFiles,
-      reviewedFileCount: 0,
-      changedFileCount: pullRequest.changedFileCount,
-      fileListStatus,
-      truncatedFileCount,
-      ignoredFileCount: ignored.skipped.length,
-      batchCount: 0,
+      ...coverage,
     };
   }
 
   const results = await reviewBatches(
-    batched.batches,
+    batches,
     provider,
     pullRequest,
     repositoryConfig.rules,
     reviewBudget,
   );
   const validated = results.map((result, index) =>
-    validateFindings(result.findings, batched.batches[index]),
+    validateFindings(result.findings, batches[index]),
   );
   const rejectedFindings = validated.flatMap((result) => result.rejectedFindings);
   const findings = filterFindings(
@@ -105,13 +120,7 @@ export async function reviewPullRequest(
 
   return {
     result: { summary, riskLevel, findings },
-    skippedFiles,
-    reviewedFileCount: normalized.reviewable.length - batched.skipped.length,
-    changedFileCount: pullRequest.changedFileCount,
-    fileListStatus,
-    truncatedFileCount,
-    ignoredFileCount: ignored.skipped.length,
-    batchCount: batched.batches.length,
+    ...coverage,
     rejectedFindings,
   };
 }

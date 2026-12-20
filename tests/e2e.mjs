@@ -84,6 +84,14 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     );
   const cli = (args, env) =>
     run('cli/index.js', ['review', '--repo', 'demo/test', '--pr', '1', ...args], env);
+  const output = join(dir, 'preview.json');
+  const preview = await cli(['--dry-run', '--output-format', 'json', '--output', output], {});
+  assert.equal(preview.stdout, '');
+  const plan = JSON.parse(await readFile(output, 'utf8'));
+  assert.equal(plan.dryRun, true);
+  assert.equal(plan.headSha, 'head');
+  assert.deepEqual(plan.batches, [['a.js']]);
+  assert.equal(requests.length, 0);
   const legacy = await cli([], { OPENAI_API_KEY: 'legacy-key' });
   assert.match(legacy.stdout, /Local E2E result/);
   const local = await cli(
