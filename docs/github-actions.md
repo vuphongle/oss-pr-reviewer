@@ -21,7 +21,7 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@228fe4c450abaef5827e5691e10b41fe4c0c441e
+      - uses: vuphongle/oss-pr-reviewer@4d8920edf7fc3cd6df0efc4e03397e93b83b7b7f
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@228fe4c450abaef5827e5691e10b41fe4c0c441e
+  - uses: vuphongle/oss-pr-reviewer@4d8920edf7fc3cd6df0efc4e03397e93b83b7b7f
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
