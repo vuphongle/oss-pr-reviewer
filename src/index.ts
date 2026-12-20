@@ -18,3 +18,4 @@ export * from './ai/openai-compatible.js';
 export type { ProviderSettings } from './config/provider.js';
 export type { ProviderUsage, ProviderExecutionMetadata } from './ai/usage.js';
 export type { ReviewRequestOptions } from './ai/runtime.js';
+export { AnthropicReviewProvider } from './ai/anthropic.js';

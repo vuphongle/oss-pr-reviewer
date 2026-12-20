@@ -60,20 +60,21 @@ steps:
 
 ## Inputs
 
-| Input             | Required          | Default                    | Purpose                                                                         |
-| ----------------- | ----------------- | -------------------------- | ------------------------------------------------------------------------------- |
-| `github-token`    | yes               | none                       | Token used to read PR metadata, patches, and trusted base-branch configuration. |
-| `provider`        | no                | `openai`                   | Use `openai-compatible` for a gateway.                                          |
-| `openai-api-key`  | OpenAI            | none                       | Existing OpenAI secret.                                                         |
-| `api-key`         | compatible bearer | none                       | Dedicated gateway secret.                                                       |
-| `model`           | compatible        | OpenAI adapter default     | Provider model ID.                                                              |
-| `base-url`        | compatible        | none                       | API root including its version prefix.                                          |
-| `auth-mode`       | no                | `bearer`                   | Explicit `none` disables auth for trusted compatible endpoints.                 |
-| `response-format` | no                | `json-object`              | Use `prompt` to omit JSON mode on compatible calls.                             |
-| `token-parameter` | no                | `max_tokens`               | Compatible endpoints can use `max_completion_tokens`.                           |
-| `temperature`     | no                | `omit`                     | Compatible endpoints can set `'0'`.                                             |
-| `min-severity`    | no                | repository config or `low` | Finding threshold. CLI/Action input overrides repository configuration.         |
-| `post-comment`    | no                | `false`                    | Create or update the owned PR comment. Requires `pull-requests: write`.         |
+| Input               | Required                | Default                    | Purpose                                                                           |
+| ------------------- | ----------------------- | -------------------------- | --------------------------------------------------------------------------------- |
+| `github-token`      | yes                     | none                       | Token used to read PR metadata, patches, and trusted base-branch configuration.   |
+| `provider`          | no                      | `openai`                   | Choose `openai`, `openai-compatible` or `anthropic`.                              |
+| `anthropic-api-key` | Anthropic               | none                       | Dedicated Anthropic secret.                                                       |
+| `openai-api-key`    | OpenAI                  | none                       | Existing OpenAI secret.                                                           |
+| `api-key`           | compatible bearer       | none                       | Dedicated gateway secret.                                                         |
+| `model`             | compatible or Anthropic | OpenAI adapter default     | Provider model ID.                                                                |
+| `base-url`          | compatible              | none                       | API root including its version prefix.                                            |
+| `auth-mode`         | no                      | `bearer`                   | Explicit `none` disables auth for trusted compatible endpoints.                   |
+| `response-format`   | no                      | provider default           | Compatible uses `json-object`, Anthropic uses `json-schema`. Both allow `prompt`. |
+| `token-parameter`   | no                      | `max_tokens`               | Compatible endpoints can use `max_completion_tokens`.                             |
+| `temperature`       | no                      | `omit`                     | Compatible endpoints can set `'0'`.                                               |
+| `min-severity`      | no                      | repository config or `low` | Finding threshold. CLI/Action input overrides repository configuration.           |
+| `post-comment`      | no                      | `false`                    | Create or update the owned PR comment. Requires `pull-requests: write`.           |
 
 The Action is advisory. A high or critical finding does not fail the job; configuration, API, or runtime failures do. If explicitly enabled comment publishing fails, the Action reports the error and exits non-zero after writing the bounded job summary and the full local report.
 
@@ -91,6 +92,18 @@ with:
 ```
 
 Use trusted workflow configuration for the URL and model. The Action does not inherit the CLI provider profile. The Action accepts `auth-mode: none` only when the event confirms both repositories match the PR repository. Fork events require the selected provider secret. See [provider settings](configuration.md#provider-settings) for transport limits.
+
+### Anthropic example
+
+Use a trusted Action revision containing the native adapter. The earlier OpenAI examples pin a revision that predates Anthropic support. Set `REVIEW_MODEL` to an accessible model ID.
+
+```yaml
+with:
+  github-token: ${{ secrets.GITHUB_TOKEN }}
+  provider: anthropic
+  anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+  model: ${{ vars.REVIEW_MODEL }}
+```
 
 ## Permissions and Secrets
 

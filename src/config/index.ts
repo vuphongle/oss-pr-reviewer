@@ -10,6 +10,7 @@ const envSchema = z.object({
 export interface AppConfig {
   githubToken?: string;
   openaiApiKey?: string;
+  anthropicApiKey?: string;
   apiKey?: string;
 }
 
@@ -22,6 +23,7 @@ export function loadConfig(env: typeof process.env = process.env): AppConfig {
   return {
     githubToken: parsed.GITHUB_TOKEN,
     openaiApiKey: parsed.OPENAI_API_KEY?.trim(),
+    anthropicApiKey: env.ANTHROPIC_API_KEY?.trim(),
     apiKey: env.OSS_PR_REVIEWER_API_KEY?.trim(),
   };
 }

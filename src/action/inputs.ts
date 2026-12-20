@@ -9,6 +9,7 @@ const severities: Severity[] = ['low', 'medium', 'high', 'critical'];
 export interface ActionInputs extends ProviderSettings {
   githubToken: string;
   openaiApiKey?: string;
+  anthropicApiKey?: string;
   apiKey?: string;
   minSeverity?: Severity;
   postComment: boolean;
@@ -17,6 +18,7 @@ export interface ActionInputs extends ProviderSettings {
 export interface ActionEnvironment {
   GITHUB_TOKEN?: string;
   OPENAI_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
   ACTION_PROVIDER?: string;
   ACTION_API_KEY?: string;
   ACTION_BASE_URL?: string;
@@ -27,6 +29,14 @@ export interface ActionEnvironment {
   ACTION_MODEL?: string;
   ACTION_MIN_SEVERITY?: string;
   ACTION_POST_COMMENT?: string;
+}
+
+export function actionCredentials(environment: ActionEnvironment) {
+  return {
+    openaiApiKey: environment.OPENAI_API_KEY?.trim() || undefined,
+    anthropicApiKey: environment.ANTHROPIC_API_KEY?.trim() || undefined,
+    apiKey: environment.ACTION_API_KEY?.trim() || undefined,
+  };
 }
 
 export function parseActionInputs(environment: ActionEnvironment): ActionInputs {
@@ -47,8 +57,7 @@ export function parseActionInputs(environment: ActionEnvironment): ActionInputs 
 
   return {
     githubToken,
-    openaiApiKey: environment.OPENAI_API_KEY?.trim() || undefined,
-    apiKey: environment.ACTION_API_KEY?.trim() || undefined,
+    ...actionCredentials(environment),
     providerName: environment.ACTION_PROVIDER?.trim() || undefined,
     baseUrl: environment.ACTION_BASE_URL?.trim() || undefined,
     authMode: environment.ACTION_AUTH_MODE?.trim() || undefined,
@@ -68,6 +77,7 @@ export function buildActionReviewOptions(
   const {
     apiKey,
     openaiApiKey,
+    anthropicApiKey,
     providerName,
     model,
     baseUrl,
@@ -80,7 +90,7 @@ export function buildActionReviewOptions(
     url: event.url,
     provider: createReviewProvider(
       { providerName, model, baseUrl, authMode, responseFormat, tokenParameter, temperature },
-      { apiKey, openaiApiKey },
+      { apiKey, openaiApiKey, anthropicApiKey },
     ),
     minSeverity: inputs.minSeverity,
   };

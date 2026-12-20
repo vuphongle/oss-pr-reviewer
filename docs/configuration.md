@@ -56,19 +56,20 @@ Invalid YAML, unsupported versions, unknown top-level keys, and invalid values f
 
 Select a provider in the CLI or Action. The repository YAML cannot choose an endpoint, model, authentication scheme or key. CLI flags override environment variables, which can also be loaded from a local `.env`. Explicitly switching away from the environment's provider discards its model and transport settings. The Action reads its [own inputs](github-actions.md#inputs).
 
-| CLI                 | Environment                       | Default or requirement                                                                |
-| ------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
-| `--provider`        | `OSS_PR_REVIEWER_PROVIDER`        | `openai` or `openai-compatible`. Defaults to `openai`.                                |
-| `--model`           | `OSS_PR_REVIEWER_MODEL`           | Existing OpenAI default. Required for compatible endpoints.                           |
-| Secret              | `OPENAI_API_KEY`                  | Required for OpenAI.                                                                  |
-| Secret              | `OSS_PR_REVIEWER_API_KEY`         | Required for compatible bearer authentication.                                        |
-| `--base-url`        | `OSS_PR_REVIEWER_BASE_URL`        | Required compatible API root, e.g. `https://gateway.example.com/proxy/v1`.            |
-| `--auth-mode`       | `OSS_PR_REVIEWER_AUTH_MODE`       | `bearer` by default. Explicit `none` sends no Authorization header.                   |
-| `--response-format` | `OSS_PR_REVIEWER_RESPONSE_FORMAT` | `json-object` by default. `prompt` omits the protocol field and still validates JSON. |
-| `--token-parameter` | `OSS_PR_REVIEWER_TOKEN_PARAMETER` | `max_tokens` by default. Select `max_completion_tokens` when required.                |
-| `--temperature`     | `OSS_PR_REVIEWER_TEMPERATURE`     | `omit` by default. Use `0` when supported.                                            |
+| CLI                 | Environment                       | Default or requirement                                                                  |
+| ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
+| `--provider`        | `OSS_PR_REVIEWER_PROVIDER`        | `openai` (default), `openai-compatible` or `anthropic`.                                 |
+| `--model`           | `OSS_PR_REVIEWER_MODEL`           | Required for Anthropic and compatible endpoints.                                        |
+| Secret              | `ANTHROPIC_API_KEY`               | Required for Anthropic Messages.                                                        |
+| Secret              | `OPENAI_API_KEY`                  | Required for OpenAI.                                                                    |
+| Secret              | `OSS_PR_REVIEWER_API_KEY`         | Required for compatible bearer authentication.                                          |
+| `--base-url`        | `OSS_PR_REVIEWER_BASE_URL`        | Required compatible API root, e.g. `https://gateway.example.com/proxy/v1`.              |
+| `--auth-mode`       | `OSS_PR_REVIEWER_AUTH_MODE`       | `bearer` by default. Explicit `none` sends no Authorization header.                     |
+| `--response-format` | `OSS_PR_REVIEWER_RESPONSE_FORMAT` | Compatible default `json-object`, Anthropic default `json-schema`. Both allow `prompt`. |
+| `--token-parameter` | `OSS_PR_REVIEWER_TOKEN_PARAMETER` | `max_tokens` by default. Select `max_completion_tokens` when required.                  |
+| `--temperature`     | `OSS_PR_REVIEWER_TEMPERATURE`     | `omit` by default. Use `0` when supported.                                              |
 
-The last five settings apply only to the compatible adapter. It appends `/chat/completions` to the API root, preserving path prefixes. Use HTTPS without user information, query or fragment. HTTP is accepted on `localhost`, `127.0.0.1` and `[::1]` only. Configure the final URL directly. The reviewer does not follow redirects.
+The base URL, authentication mode, token parameter and temperature apply only to compatible endpoints. This adapter appends `/chat/completions` to the API root, preserving path prefixes. Use HTTPS without user information, query or fragment. HTTP is accepted on `localhost`, `127.0.0.1` and `[::1]` only. Configure the final URL directly. The reviewer does not follow redirects.
 
 For a local server without authentication, set `LOCAL_MODEL` to an installed model ID and run
 
@@ -79,3 +80,11 @@ node dist/cli/index.js review --repo owner/repository --pr 123 \
 ```
 
 Compatible endpoints must accept system and user messages, the selected output-token field, and return a non-streaming response with `choices[0].finish_reason: "stop"` and JSON text in `message.content`. The reviewer sends one model ID unchanged and never switches response modes automatically. Report serialization remains controlled by `--output-format`.
+
+## Anthropic Messages
+
+Choose `--provider anthropic` and specify `--model`. Use a dedicated `ANTHROPIC_API_KEY`. The adapter posts to `https://api.anthropic.com/v1/messages` with the API key in `x-api-key` and `anthropic-version: 2026-10-21`. It rejects gateway options and ignores SDK endpoint overrides. See the [Messages API](https://platform.claude.com/docs/en/api/messages/create).
+
+The default `json-schema` mode sends [structured output instructions](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) through `output_config.format`. For a model without this capability, explicitly select `--response-format prompt`. Both modes require a completed turn and a single JSON text block. Thinking blocks are ignored. Refusal, truncation, unexpected tools and invalid output stop the review without switching models or modes.
+
+The execution callback keeps reported input, output, cache-read and cache-write counts separate. Missing usage stays absent. The default cap is 4,096 output tokens per batch. The shared retry policy covers temporary failures including HTTP 529.

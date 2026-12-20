@@ -53,7 +53,10 @@ export function parseCompletion(value: unknown, requireStop = true) {
   if ((requireStop || choice.finish_reason !== undefined) && choice.finish_reason !== 'stop') {
     throw new ProviderError('invalid_response', 'AI review response did not complete normally.');
   }
-  const content = choice.message?.content;
+  return parseReviewText(choice.message?.content);
+}
+
+export function parseReviewText(content?: string | null) {
   if (!content?.trim())
     throw new ProviderError('invalid_response', 'AI review response was empty.');
   try {

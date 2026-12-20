@@ -4,7 +4,8 @@ import type { ProviderSettings } from '../config/provider.js';
 import type { ReviewInput, ReviewProvider } from './provider.js';
 import { chatMessages, parseCompletion } from './chat.js';
 import { executeChat, requestOptions, type ReviewRequestOptions } from './runtime.js';
-import { httpError, ProviderError } from './errors.js';
+import { normalizeFetchError, postJson } from './http.js';
+import { ProviderError } from './errors.js';
 
 const capabilities = z.object({
   model: z.string().trim().min(1),
@@ -79,46 +80,9 @@ export class OpenAiCompatibleReviewProvider implements ReviewProvider {
       'openai-compatible',
       model,
       this.options,
-      () => this.request(body),
-      normalizeGatewayError,
+      () => postJson(this.endpoint, this.headers, body, this.options.timeoutMs),
+      (error) => normalizeFetchError('Gateway', error),
       parseCompletion,
     );
   }
-
-  private async request(body: string): Promise<unknown> {
-    const response = await globalThis.fetch(this.endpoint, {
-      method: 'POST',
-      headers: this.headers,
-      body,
-      redirect: 'manual',
-      signal: globalThis.AbortSignal.timeout(this.options.timeoutMs),
-    });
-    const text = await response.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      if (response.ok)
-        throw new ProviderError('invalid_response', 'Gateway returned invalid JSON.');
-    }
-    if (!response.ok) {
-      // Pass only retry hints and the error category to the retry policy.
-      throw {
-        status: response.status,
-        headers: response.headers,
-        code: data?.error?.code ?? data?.error?.type,
-      };
-    }
-    return data;
-  }
-}
-
-function normalizeGatewayError(error: unknown): ProviderError {
-  if (error instanceof ProviderError) return error;
-  if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError'))
-    return new ProviderError('timeout', 'Gateway request timed out.');
-  if (error instanceof TypeError)
-    return new ProviderError('connection', 'Gateway connection failed.');
-  const failure = (error ?? {}) as { status?: number; code?: unknown };
-  return httpError('Gateway', failure.status, failure.code);
 }

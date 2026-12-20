@@ -43,6 +43,7 @@ try {
     process.env.GITHUB_TOKEN ?? '',
     process.env.OPENAI_API_KEY ?? '',
     process.env.ACTION_API_KEY ?? '',
+    process.env.ANTHROPIC_API_KEY ?? '',
   ];
   process.stderr.write(
     `${redactSecrets(error instanceof Error ? error.message : 'Unexpected GitHub Action error.', secrets)}\n`,
