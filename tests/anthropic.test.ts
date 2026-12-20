@@ -140,6 +140,20 @@ describe('Anthropic Messages', () => {
     });
     expect(fetch).toHaveBeenCalledOnce();
   });
+  it.each([
+    [402, 'billing_error', 'quota'],
+    [500, 'timeout_error', 'timeout'],
+    [504, 'timeout_error', 'timeout'],
+  ] as const)('classifies HTTP %i and respects retry suppression', async (status, type, code) => {
+    const response = reply({ error: { type } }, status);
+    if (status >= 500) response.headers.set('x-should-retry', 'false');
+    const fetch = vi.fn().mockResolvedValue(response);
+    vi.stubGlobal('fetch', fetch);
+    await expect(createReviewProvider(settings, credentials).review(input)).rejects.toMatchObject({
+      code,
+    });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
   it.each([401, 400, 307])(
     'suppresses upstream data and does not switch protocols for HTTP %s',
     async (status) => {

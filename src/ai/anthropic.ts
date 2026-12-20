@@ -70,6 +70,15 @@ function parseMessage(response: unknown) {
   return parseReviewText(blocks[0].text);
 }
 
+function normalizeAnthropicError(error: unknown) {
+  const { status, code } = (error ?? {}) as { status?: number; code?: unknown };
+  if (status === 402)
+    return new ProviderError('quota', 'Anthropic billing error. Check account payment details.');
+  if (status === 504 || (status === 500 && code === 'timeout_error'))
+    return new ProviderError('timeout', 'Anthropic review request timed out.');
+  return normalizeFetchError('Anthropic', error);
+}
+
 function messageUsage(response: unknown) {
   const usage = (response as { usage?: Record<string, unknown> } | null)?.usage;
   if (!usage) return;
@@ -135,7 +144,7 @@ export class AnthropicReviewProvider implements ReviewProvider {
       this.model,
       this.options,
       () => postJson(endpoint, this.headers, body, this.options.timeoutMs),
-      (error) => normalizeFetchError('Anthropic', error),
+      normalizeAnthropicError,
       parseMessage,
       messageUsage,
     );
