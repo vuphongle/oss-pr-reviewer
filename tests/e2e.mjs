@@ -90,6 +90,11 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     );
   const cli = (args, env) =>
     run('cli/index.js', ['review', '--repo', 'demo/test', '--pr', '1', ...args], env);
+  await assert.rejects(
+    cli(['--min-severity', ''], { OPENAI_API_KEY: 'legacy-key' }),
+    /Unsupported severity/,
+  );
+  assert.equal(requests.length, 0);
   const output = join(dir, 'preview.json');
   const preview = await cli(['--dry-run', '--output-format', 'json', '--output', output], {});
   assert.equal(preview.stdout, '');
