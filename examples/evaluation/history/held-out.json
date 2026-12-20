@@ -1,0 +1,85 @@
+[
+  {
+    "pr": 4,
+    "base": "69dba70d706aa8edbaa42dfde9a388a9df935c5a",
+    "head": "a00b82ab9bc20a046a45319375dc9eebef7415b0",
+    "title": "feat: add trusted repository review configuration",
+    "fileCount": 16,
+    "sha256": "01515f8f1c514462c902817dfc21b5d3c8ef913fba15253a6e6ede92eab88c22",
+    "evidence": "A misspelled nested review.minSeverty set to critical silently became an empty review object. The fixed parser rejects it and accepts minSeverity. Separately, a successful directory response or a file without content was treated as missing policy. The fixed reader rejects those responses while retaining HTTP 404 defaults.",
+    "expected": [
+      {
+        "id": "nested-typo",
+        "fix": "34ca45616606fd962f1435aeebf5c6b0f3a84b7a",
+        "anchors": {
+          "src/config/repository.ts": [10, 11, 12, 13, 14, 15, 16]
+        }
+      },
+      {
+        "id": "unreadable-policy",
+        "fix": "73f94217f5d60461f4105ea9da016a394981e362",
+        "anchors": {
+          "src/github/client.ts": [70, 71]
+        }
+      }
+    ]
+  },
+  {
+    "pr": 23,
+    "base": "db24f6a67a00379dc8c7955c65c4866729a6ead2",
+    "head": "030bd116bfa0d447323bd6e341a5aba8f035996e",
+    "title": "fix(review): derive riskLevel from filtered findings, add JSON output",
+    "fileCount": 15,
+    "sha256": "9e83da69bb76548f0c2fc5bdf83db83eca35f1f31d99f33e569873b2f5b0bf45",
+    "evidence": "An otherwise valid finding with unknown severity passed reviewResultSchema.safeParse. The fix rejects that finding while keeping unknown aggregate risk valid for empty results.",
+    "expected": [
+      {
+        "id": "unknown-severity",
+        "fix": "e17c620dcfd4bea0a5d72a8527e151eafb16c621",
+        "anchors": {
+          "src/review/schema.ts": [3],
+          "src/types.ts": [1],
+          "src/review/severity.ts": [4]
+        }
+      }
+    ]
+  },
+  {
+    "pr": 29,
+    "base": "39011efec220968a6f7733be71513bcf96391042",
+    "head": "070ffdb78bad5cb6ebb19c59c6491a82ef5d000b",
+    "title": "fix: report incomplete reviews for truncated GitHub file lists",
+    "fileCount": 10,
+    "sha256": "03f45eb531b30c9d17eee87cb38a88d205a067c9fc1b336ec017b1c920e895f6",
+    "evidence": "31 tests passed at the original head in github, report and review suites. The complete and truncated lists carry the correct counts and the incomplete review warning is visible.",
+    "expected": []
+  },
+  {
+    "pr": 30,
+    "base": "78240df24fd1701354a4e9dafa68625e732c416a",
+    "head": "b7cecc00f6e4095b6be50690edf0be269f5cd612",
+    "title": "fix: skip stale pull request comment publications",
+    "fileCount": 15,
+    "sha256": "a63de4d46b2a4f8f6ba1dd4b6ce67de6772d9d0bbdc456e1f8f0c8c33cb82866",
+    "evidence": "For distinct webhook and reviewed heads, publishActionComment used the webhook SHA to decide freshness. With current head equal to event, reviewed or newer respectively, a mock counted creates [1,0,0] instead of [0,1,0]. The fix uses the reviewed SHA. The generic race after the check is a different issue.",
+    "expected": [
+      {
+        "id": "reviewed-head",
+        "fix": "8d81d1cde839956e2549ac4981c3cc9cae0cc04c",
+        "anchors": {
+          "src/action/comment.ts": [15]
+        }
+      }
+    ]
+  },
+  {
+    "pr": 49,
+    "base": "081975089c62c982ffc2ae43ef0f870586600614",
+    "head": "9900ae89579799fabb120fd50cdb534b718f1bee",
+    "title": "fix: enforce review exclusions and sanitize GitHub failures",
+    "fileCount": 7,
+    "sha256": "972193241ee4e0a8f43a9440a3556ed1931497202adb523b8273d24ac59d99ed",
+    "evidence": "58 tests passed at the original head in policy, github and comments suites. Both paths of renames are checked. Missing configuration returns defaults, unreadable responses stop the review and permission errors exclude upstream messages.",
+    "expected": []
+  }
+]

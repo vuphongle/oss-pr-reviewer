@@ -1,0 +1,49 @@
+[
+  {
+    "pr": 3,
+    "base": "89d8e5a93366cb9c1a104377caa632e171a4a748",
+    "head": "1dbb4ea92399a2a283770b2b10e39dcf1eb2a033",
+    "title": "docs: make checkout example runnable",
+    "fileCount": 1,
+    "sha256": "24e7ad4e06513246cc2323c7bdb6d27b375092d281e32f095c4eb9d1fd4d344f",
+    "evidence": "From the checkout root, bash syntax, build and CLI help passed. A traced invocation installed dependencies, built the CLI and used the supported review options. Placeholder credentials and repository names are intentional.",
+    "expected": []
+  },
+  {
+    "pr": 8,
+    "base": "e252f93442476f9adba668b8e2284336749d60d6",
+    "head": "50d270def183f6f41782d0f0cca6a23aa2df9302",
+    "title": "feat: add GitHub Action review foundation",
+    "fileCount": 6,
+    "sha256": "45f373ff67de8e652e1044912aaf27b6e412bad14bf71999ca9eda63238ab440",
+    "evidence": "Writing 1,048,576 ASCII characters to an empty step summary appended 1,048,577 bytes, exceeding the 1 MiB step limit. The fix wrote 921,598 bytes and preserved the full report on disk.",
+    "expected": [
+      {
+        "id": "summary-size",
+        "fix": "db1ddc18aedf44d0933ae2a96fc946556c6945a3",
+        "anchors": {
+          "src/action/output.ts": [9],
+          "src/action/main.ts": [27]
+        }
+      }
+    ]
+  },
+  {
+    "pr": 27,
+    "base": "0ed48ed2fc2cb54ca9e75af99234f94641c00646",
+    "head": "b5520276bb3e65aa5cc660aa27aebcea26f1a9f7",
+    "title": "fix(review): bound concurrent batch requests",
+    "fileCount": 4,
+    "sha256": "9bc4afc29687549386314ef191fcbffda6520c05ee9a2c3b5dfaf4816b496b2b",
+    "evidence": "Two workers fail. The slow worker waits a microtask and fast rejects immediately. The last failure overwrites the first. The fix propagates fast while still draining workers.",
+    "expected": [
+      {
+        "id": "first-error",
+        "fix": "302062267d6ed90d345d8b2c3ec62cedfbfb7234",
+        "anchors": {
+          "src/review/reviewer.ts": [108, 109, 110, 111, 118]
+        }
+      }
+    ]
+  }
+]
