@@ -11,6 +11,15 @@ import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 
+test('the built CLI reports the package version', async () => {
+  const metadata = JSON.parse(await readFile('package.json', 'utf8'));
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    'dist/cli/index.js',
+    '--version',
+  ]);
+  assert.equal(stdout.trim(), metadata.version);
+});
+
 test('compiled CLI and composite Action review the same synthetic PR', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'review-e2e-'));
   const requests = [];

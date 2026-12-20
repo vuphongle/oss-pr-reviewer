@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { Command } from 'commander';
+import { createRequire } from 'node:module';
 import process from 'node:process';
 
 import 'dotenv/config';
@@ -15,7 +16,7 @@ const program = new Command()
   .description(
     'AI-powered CLI for reviewing GitHub pull requests with structured Markdown reports.',
   )
-  .version('0.4.0');
+  .version(createRequire(import.meta.url)('../../package.json').version);
 
 program
   .command('review')

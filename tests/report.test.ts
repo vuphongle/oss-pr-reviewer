@@ -83,10 +83,7 @@ describe('JSON report', () => {
   const baseData = {
     pullRequest: pullRequestFixture,
     result: resultFixture({
-      findings: [
-        findingFixture(),
-        findingFixture({ severity: 'medium', title: 'Missing test' }),
-      ],
+      findings: [findingFixture(), findingFixture({ severity: 'medium', title: 'Missing test' })],
     }),
     skippedFiles: [{ path: 'logo.png', reason: 'binary' }],
     reviewedFileCount: 1,
@@ -111,7 +108,10 @@ describe('JSON report', () => {
   });
 
   it('preserves unknown risk level for empty reviews', () => {
-    const json = renderJson({ ...baseData, result: resultFixture({ findings: [], riskLevel: 'unknown' }) });
+    const json = renderJson({
+      ...baseData,
+      result: resultFixture({ findings: [], riskLevel: 'unknown' }),
+    });
     expect(JSON.parse(json).result.riskLevel).toBe('unknown');
   });
 

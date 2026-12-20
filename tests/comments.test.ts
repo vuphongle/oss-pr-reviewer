@@ -41,7 +41,9 @@ describe('PR comment publishing', () => {
       getPullRequestHeadSha: vi.fn().mockResolvedValue('head-sha'),
     };
 
-    await expect(publishReviewComment(client, reference, 7, '## Review', 'head-sha')).resolves.toEqual({
+    await expect(
+      publishReviewComment(client, reference, 7, '## Review', 'head-sha'),
+    ).resolves.toEqual({
       action: 'created',
       id: 22,
       htmlUrl: 'https://example.test/c/22',
@@ -68,12 +70,16 @@ describe('PR comment publishing', () => {
       getPullRequestHeadSha: vi.fn().mockResolvedValue('head-sha'),
     };
 
-    await expect(publishReviewComment(client, reference, 7, '## Updated', 'head-sha')).resolves.toEqual({
+    await expect(
+      publishReviewComment(client, reference, 7, '## Updated', 'head-sha'),
+    ).resolves.toEqual({
       action: 'updated',
       id: 22,
       htmlUrl: 'https://example.test/c/22',
     });
-    await expect(publishReviewComment(client, reference, 7, '## Updated again', 'head-sha')).resolves.toEqual({
+    await expect(
+      publishReviewComment(client, reference, 7, '## Updated again', 'head-sha'),
+    ).resolves.toEqual({
       action: 'updated',
       id: 22,
       htmlUrl: 'https://example.test/c/22',
