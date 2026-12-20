@@ -3,7 +3,8 @@
 import { Command } from 'commander';
 import process from 'node:process';
 
-import { DEFAULT_MODEL } from '../ai/client.js';
+import 'dotenv/config';
+import type { ProviderSettings } from '../config/provider.js';
 import { executeReview } from './commands/review.js';
 import type { Severity } from '../types.js';
 
@@ -24,20 +25,28 @@ program
   .option('--url <url>', 'GitHub pull request URL')
   .option('--output <path>', 'write report to a file instead of only stdout')
   .option('--output-format <format>', 'report format (markdown, json)', 'markdown')
-  .option('--model <model-name>', 'OpenAI model name', DEFAULT_MODEL)
+  .option('--provider <name>', 'review provider (openai, openai-compatible)')
+  .option('--model <model-name>', 'provider model ID (required for compatible endpoints)')
+  .option('--base-url <url>', 'compatible API root including any version prefix')
+  .option('--auth-mode <mode>', 'compatible authentication (bearer, none)')
+  .option('--response-format <mode>', 'compatible model response (json-object, prompt)')
+  .option('--token-parameter <name>', 'compatible output cap (max_tokens, max_completion_tokens)')
+  .option('--temperature <value>', 'compatible temperature (omit, 0)')
   .option('--max-batches <number>', 'maximum total AI review batches (default: 20)', Number)
   .option('--min-severity <severity>', 'minimum finding severity (low, medium, high, critical)')
   .action(
-    async (options: {
-      repo?: string;
-      pr?: string;
-      url?: string;
-      output?: string;
-      outputFormat?: string;
-      model?: string;
-      minSeverity?: string;
-      maxBatches?: number;
-    }) => {
+    async (
+      options: ProviderSettings & {
+        repo?: string;
+        pr?: string;
+        url?: string;
+        output?: string;
+        outputFormat?: string;
+        provider?: string;
+        minSeverity?: string;
+        maxBatches?: number;
+      },
+    ) => {
       if (options.minSeverity && !severities.includes(options.minSeverity as Severity)) {
         throw new Error(
           `Unsupported severity '${options.minSeverity}'. Choose low, medium, high, or critical.`,
@@ -47,8 +56,10 @@ program
       if (outputFormat !== 'markdown' && outputFormat !== 'json') {
         throw new Error(`Unsupported output format '${outputFormat}'. Choose markdown or json.`);
       }
+      const { provider: providerName, ...reviewOptions } = options;
       const report = await executeReview({
-        ...options,
+        ...reviewOptions,
+        providerName,
         minSeverity: options.minSeverity as Severity | undefined,
         outputFormat,
       });

@@ -6,7 +6,8 @@ import {
   parseActionInputs,
   redactSecrets,
 } from '../src/action/inputs.js';
-import { DEFAULT_MODEL } from '../src/ai/client.js';
+import { OpenAiReviewProvider } from '../src/ai/client.js';
+import { OpenAiCompatibleReviewProvider } from '../src/ai/openai-compatible.js';
 import { parsePullRequestEvent } from '../src/action/event.js';
 import { writeActionReport } from '../src/action/output.js';
 import { writeActionOutput } from '../src/action/output.js';
@@ -28,7 +29,12 @@ import { parse as parseYaml } from 'yaml';
 describe('GitHub Action inputs', () => {
   it('defaults to the same model as the CLI and provider', async () => {
     const action = parseYaml(await readTextFile(new URL('../action.yml', import.meta.url), 'utf8'));
-    expect(action.inputs.model.default).toBe(DEFAULT_MODEL);
+    expect(action.inputs.model.default).toBeUndefined();
+    expect(action.inputs['openai-api-key'].required).toBe(false);
+    const inputs = parseActionInputs({ GITHUB_TOKEN: 'github', OPENAI_API_KEY: 'openai' });
+    expect(
+      buildActionReviewOptions({ url: 'https://github.com/octo/project/pull/12' }, inputs).provider,
+    ).toBeInstanceOf(OpenAiReviewProvider);
   });
 
   it('parses required credentials and optional review settings', () => {
@@ -42,7 +48,7 @@ describe('GitHub Action inputs', () => {
       }),
     ).toEqual({
       githubToken: 'github-token',
-      openAiApiKey: 'openai-key',
+      openaiApiKey: 'openai-key',
       model: 'gpt-test',
       minSeverity: 'high',
       postComment: true,
@@ -84,11 +90,17 @@ describe('GitHub Action inputs', () => {
     expect(
       buildActionReviewOptions(
         { url: 'https://github.com/octo/project/pull/12' },
-        { githubToken: 'github-token', openAiApiKey: 'openai-key', minSeverity: 'medium' },
+        {
+          githubToken: 'github-token',
+          openaiApiKey: 'openai-key',
+          minSeverity: 'medium',
+          postComment: false,
+        },
       ),
     ).toEqual({
       url: 'https://github.com/octo/project/pull/12',
       minSeverity: 'medium',
+      provider: expect.any(OpenAiReviewProvider),
     });
   });
 
@@ -113,7 +125,7 @@ describe('GitHub pull request event', () => {
     ).toEqual({
       url: 'https://github.com/octo/project/pull/12',
       number: 12,
-      isFork: false,
+      isFork: undefined,
       headSha: 'head-sha',
     });
   });
@@ -144,6 +156,22 @@ describe('GitHub pull request event', () => {
         },
       }).isFork,
     ).toBe(false);
+  });
+
+  it('allows no-auth only when the event confirms both repositories match the PR', () => {
+    const repo = { full_name: 'octo/project' };
+    const event = (headRepo: typeof repo | null) =>
+      parsePullRequestEvent({
+        action: 'opened',
+        pull_request: {
+          html_url: 'https://github.com/octo/project/pull/12',
+          base: { repo },
+          head: { repo: headRepo, sha: 'head-sha' },
+        },
+      });
+    const environment = { ACTION_PROVIDER: 'openai-compatible', ACTION_AUTH_MODE: 'none' };
+    expect(() => assertActionCredentialsAvailable(event(null), environment)).toThrow(/verified/);
+    expect(() => assertActionCredentialsAvailable(event(repo), environment)).not.toThrow();
   });
 
   it('explains why fork workflows cannot review without an OpenAI secret', () => {
@@ -399,4 +427,41 @@ describe('Action reviewed SHA publication', () => {
       expect(client.createComment).toHaveBeenCalledTimes(publishes ? 1 : 0);
     },
   );
+});
+
+describe('compatible Action credentials', () => {
+  const event = {
+    url: 'https://github.com/octo/project/pull/12',
+    number: 12,
+    isFork: false,
+    headSha: 'head',
+  };
+  const environment = {
+    GITHUB_TOKEN: 'github',
+    ACTION_PROVIDER: 'openai-compatible',
+    ACTION_MODEL: 'reviewer',
+    ACTION_BASE_URL: 'https://example.test/v1',
+  };
+  it('uses explicit compatible settings without an OpenAI key', () => {
+    const inputs = parseActionInputs({ ...environment, ACTION_API_KEY: 'gateway' });
+    expect(buildActionReviewOptions(event, inputs).provider).toBeInstanceOf(
+      OpenAiCompatibleReviewProvider,
+    );
+  });
+  it('rejects missing compatible secrets even with an OpenAI key', () => {
+    const inputs = parseActionInputs({ ...environment, OPENAI_API_KEY: 'secret' });
+    expect(() => buildActionReviewOptions(event, inputs)).toThrow(/api-key/);
+    expect(() =>
+      assertActionCredentialsAvailable(
+        { isFork: true },
+        { ...environment, OPENAI_API_KEY: 'secret' },
+      ),
+    ).toThrow(/fork/);
+    expect(() =>
+      assertActionCredentialsAvailable(
+        { isFork: true },
+        { ...environment, ACTION_AUTH_MODE: 'none', ACTION_API_KEY: 'unused' },
+      ),
+    ).toThrow(/fork/);
+  });
 });

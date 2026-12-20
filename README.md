@@ -1,6 +1,6 @@
 # oss-pr-reviewer
 
-Review one GitHub pull request with OpenAI and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
+Review one GitHub pull request with OpenAI or an OpenAI-compatible endpoint and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
 
 Requires Node.js 20 or newer. The checkout is version 0.4.0; this repository has not published the package to npm. Use the built CLI from a checkout:
 
@@ -14,7 +14,7 @@ export GITHUB_TOKEN=your-token
 node dist/cli/index.js review --repo owner/repository --pr 123 --output review.md
 ```
 
-`OPENAI_API_KEY` is required for live reviews. GitHub authentication is recommended for public PRs and required where repository access demands it. Keep credentials out of source control. Development tests and the offline scorer require no credentials.
+`OPENAI_API_KEY` is required for the default OpenAI adapter. GitHub authentication is recommended for public PRs and required where repository access demands it. Keep credentials out of source control. Development tests and the offline scorer require no credentials.
 
 ```bash
 node dist/cli/index.js review --url https://github.com/owner/repository/pull/123
@@ -23,7 +23,21 @@ node dist/cli/index.js review --repo owner/repository --pr 123 --output-format j
 node dist/cli/index.js review --help
 ```
 
-The CLI and Action default to `gpt-6-luna`. Use `--model` or the Action's `model` input to override it. OpenAI [retires `gpt-4o-mini` on January 14, 2027](https://developers.openai.com/api/docs/deprecations). For workflows pinned to `v0.4.0`, follow the [Action upgrade instructions](docs/github-actions.md#enable-the-action).
+The default OpenAI adapter in the CLI and Action uses `gpt-6-luna`. Use `--model` or the Action's `model` input to override it. OpenAI [retires `gpt-4o-mini` on January 14, 2027](https://developers.openai.com/api/docs/deprecations). For workflows pinned to `v0.4.0`, follow the [Action upgrade instructions](docs/github-actions.md#enable-the-action).
+
+### OpenAI-compatible gateway
+
+Set `OSS_PR_REVIEWER_API_KEY` to the gateway's dedicated secret. Supply the API root and model explicitly.
+
+```bash
+node dist/cli/index.js review --repo owner/repository --pr 123 \
+  --provider openai-compatible --base-url https://gateway.example.com/v1 \
+  --model your-model-id
+```
+
+See [local inference and provider settings](docs/configuration.md#provider-settings), [architecture](docs/multi-provider-architecture.md), [adding an adapter](docs/provider-development-guide.md) and [roadmap](docs/roadmap.md). The reviewer never switches providers on failure. Check the gateway's own routing policy before sending patches.
+
+### Reading a report
 
 A finding looks like this **synthetic example**, not a confirmed vulnerability:
 
@@ -51,7 +65,7 @@ Important limits:
 - Default batches allow 8 files, 30,000 characters per patch, and **40,000 usable diff characters** after reserves. Budgets approximate characters, not tokens.
 - Empty findings and `riskLevel: unknown` do not establish correctness or prove that no review ran.
 - JSON currently includes raw PR body and patches and has no `schemaVersion`; inspect it before sharing.
-- Only OpenAI is implemented. Automated tests use mocks and do not establish model quality.
+- Compatible gateways vary by model and protocol support. Local automated checks do not establish hosted compatibility or model quality.
 
 The optional [GitHub Action](docs/github-actions.md) uses `pull_request` events, produces a bounded job summary, and can publish an owned comment with explicit write permission. Summary and comments can both be shortened; the full local report is not uploaded as an artifact. Fork PRs normally cannot access repository secrets.
 
@@ -62,6 +76,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:e2e
 npm run evaluate -- examples/evaluation/synthetic-manifest.json
 ```
 

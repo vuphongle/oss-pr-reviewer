@@ -6,12 +6,32 @@ inputs:
     description: GitHub token used to read pull request metadata and patches.
     required: true
   openai-api-key:
-    description: OpenAI API key used for the review request.
-    required: true
-  model:
-    description: OpenAI model name.
+    description: Required for the default OpenAI adapter.
     required: false
-    default: gpt-6-luna
+  provider:
+    description: Review adapter (openai or openai-compatible).
+    required: false
+  api-key:
+    description: Compatible endpoint bearer secret. Never falls back to openai-api-key.
+    required: false
+  base-url:
+    description: Compatible endpoint API root including its version prefix.
+    required: false
+  model:
+    description: Model ID. Required for compatible endpoints.
+    required: false
+  auth-mode:
+    description: Compatible endpoint authentication (bearer or none).
+    required: false
+  response-format:
+    description: Compatible response mode (json-object or prompt).
+    required: false
+  token-parameter:
+    description: Compatible output cap field (max_tokens or max_completion_tokens).
+    required: false
+  temperature:
+    description: Compatible temperature (omit or 0).
+    required: false
   min-severity:
     description: Minimum finding severity to include in the report.
     required: false
@@ -32,18 +52,31 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Build and run oss-pr-reviewer
+    - name: Build oss-pr-reviewer
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        npm ci --ignore-scripts --prefix "$ACTION_PATH"
+        npm run build --prefix "$ACTION_PATH"
+    - name: Run oss-pr-reviewer
       id: review
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
         OPENAI_API_KEY: ${{ inputs.openai-api-key }}
+        ACTION_PROVIDER: ${{ inputs.provider }}
+        ACTION_API_KEY: ${{ inputs.api-key }}
+        ACTION_BASE_URL: ${{ inputs.base-url }}
+        ACTION_AUTH_MODE: ${{ inputs.auth-mode }}
+        ACTION_RESPONSE_FORMAT: ${{ inputs.response-format }}
+        ACTION_TOKEN_PARAMETER: ${{ inputs.token-parameter }}
+        ACTION_TEMPERATURE: ${{ inputs.temperature }}
         ACTION_MODEL: ${{ inputs.model }}
         ACTION_MIN_SEVERITY: ${{ inputs.min-severity }}
         ACTION_POST_COMMENT: ${{ inputs.post-comment }}
       run: |
         set -euo pipefail
-        npm ci --ignore-scripts --prefix "$ACTION_PATH"
-        npm run build --prefix "$ACTION_PATH"
         node "$ACTION_PATH/dist/action/main.js"

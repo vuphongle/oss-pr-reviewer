@@ -5,7 +5,7 @@ import type { PullRequest } from '../types.js';
 import type { RepositoryReference } from './types.js';
 import type { RepositoryFileReader } from '../config/repository.js';
 import type { ReviewComment, ReviewCommentClient } from './comments.js';
-import { retry, isRetryable } from '../ai/client.js';
+import { retry, isRetryable } from '../shared/retry.js';
 
 export interface GithubRetryOptions {
   maxRetries?: number;
