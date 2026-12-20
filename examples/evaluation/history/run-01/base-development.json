@@ -1,0 +1,94 @@
+[
+  {
+    "pr": 3,
+    "repeat": 1,
+    "head": "1dbb4ea92399a2a283770b2b10e39dcf1eb2a033",
+    "sha256": "24e7ad4e06513246cc2323c7bdb6d27b375092d281e32f095c4eb9d1fd4d344f",
+    "elapsedMs": 12211,
+    "inputTokens": 974,
+    "outputTokens": 728,
+    "costUsd": null,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "findings": []
+  },
+  {
+    "pr": 3,
+    "repeat": 2,
+    "head": "1dbb4ea92399a2a283770b2b10e39dcf1eb2a033",
+    "sha256": "24e7ad4e06513246cc2323c7bdb6d27b375092d281e32f095c4eb9d1fd4d344f",
+    "elapsedMs": 8333,
+    "inputTokens": 974,
+    "outputTokens": 485,
+    "costUsd": null,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "findings": []
+  },
+  {
+    "pr": 8,
+    "repeat": 1,
+    "head": "50d270def183f6f41782d0f0cca6a23aa2df9302",
+    "sha256": "45f373ff67de8e652e1044912aaf27b6e412bad14bf71999ca9eda63238ab440",
+    "elapsedMs": 36424,
+    "inputTokens": 4020,
+    "outputTokens": 2321,
+    "costUsd": null,
+    "reviewedFiles": 6,
+    "rejections": 0,
+    "findings": [
+      {
+        "id": null,
+        "file": "src/action/output.ts",
+        "line": 8,
+        "side": "new"
+      }
+    ]
+  },
+  {
+    "pr": 8,
+    "repeat": 2,
+    "head": "50d270def183f6f41782d0f0cca6a23aa2df9302",
+    "sha256": "45f373ff67de8e652e1044912aaf27b6e412bad14bf71999ca9eda63238ab440",
+    "elapsedMs": 20131,
+    "inputTokens": 4020,
+    "outputTokens": 1276,
+    "costUsd": null,
+    "reviewedFiles": 6,
+    "rejections": 0,
+    "findings": [
+      {
+        "id": null,
+        "file": "tests/action.test.ts",
+        "line": 40,
+        "side": "new"
+      }
+    ]
+  },
+  {
+    "pr": 27,
+    "repeat": 1,
+    "head": "b5520276bb3e65aa5cc660aa27aebcea26f1a9f7",
+    "sha256": "9bc4afc29687549386314ef191fcbffda6520c05ee9a2c3b5dfaf4816b496b2b",
+    "elapsedMs": 46693,
+    "inputTokens": 3106,
+    "outputTokens": 3044,
+    "costUsd": null,
+    "reviewedFiles": 4,
+    "rejections": 0,
+    "findings": []
+  },
+  {
+    "pr": 27,
+    "repeat": 2,
+    "head": "b5520276bb3e65aa5cc660aa27aebcea26f1a9f7",
+    "sha256": "9bc4afc29687549386314ef191fcbffda6520c05ee9a2c3b5dfaf4816b496b2b",
+    "elapsedMs": 57840,
+    "inputTokens": 3106,
+    "outputTokens": 3752,
+    "costUsd": null,
+    "reviewedFiles": 4,
+    "rejections": 0,
+    "findings": []
+  }
+]
