@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added opt-in incremental Action summaries using `review-scope: incremental` and a trusted `since-head` SHA. Full review remains the default.
 - Added CLI `review --since-head` for opt-in partial reviews and previews of files changed since a prior reviewed head.
 - Added CLI `review --dry-run` to preview coverage and batches without calling a review provider.
 - Added per-case file coverage and rejected finding counts to offline evaluation. Existing scores and review reports are unchanged.

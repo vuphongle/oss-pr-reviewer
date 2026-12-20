@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Run oss-pr-reviewer with PR comment output
-        uses: vuphongle/oss-pr-reviewer@fc16f2cce9b2c9fa06573bf4c5570a248eab65f7
+        uses: vuphongle/oss-pr-reviewer@8839bf05fa985e96cc322e908564d2063ddeb5a9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}

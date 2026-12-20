@@ -80,6 +80,16 @@ it('selects current PR patches by both comparison paths and honors exclusions ac
   expect(review.mock.calls[0][0].batch.files).toEqual([pr.files[0], pr.files[3]]);
 });
 
+it('stops an outdated incremental Action event before comparison or model calls', async () => {
+  const { options, compare, review } = setup();
+  await expect(executeReview({ ...options, expectedHeadSha: 'c'.repeat(40) })).rejects.toThrow(
+    /differs from the event/,
+  );
+  expect(options.github.getFileAtRef).not.toHaveBeenCalled();
+  expect(compare).not.toHaveBeenCalled();
+  expect(review).not.toHaveBeenCalled();
+});
+
 it('does not compare or call a provider on identical heads', async () => {
   const { options, compare, review } = setup();
   const report = await executeReview({ ...options, sinceHead: head.toUpperCase() });
