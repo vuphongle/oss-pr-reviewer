@@ -28,3 +28,5 @@ jobs:
         run: npm run test
       - name: Build
         run: npm run build
+      - name: Test built CLI and Action with local fixtures
+        run: npm run test:e2e

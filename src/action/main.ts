@@ -17,16 +17,8 @@ async function main(): Promise<void> {
   if (!eventPath) throw new Error('GITHUB_EVENT_PATH is required for the GitHub Action.');
   const event = parsePullRequestEvent(JSON.parse(await readFile(eventPath, 'utf8')));
   assertActionCredentialsAvailable(event, process.env);
-  const inputs = parseActionInputs({
-    GITHUB_TOKEN: process.env.GITHUB_TOKEN,
-    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
-    ACTION_MODEL: process.env.ACTION_MODEL,
-    ACTION_MIN_SEVERITY: process.env.ACTION_MIN_SEVERITY,
-    ACTION_POST_COMMENT: process.env.ACTION_POST_COMMENT,
-  });
-
+  const inputs = parseActionInputs(process.env);
   process.env.GITHUB_TOKEN = inputs.githubToken;
-  process.env.OPENAI_API_KEY = inputs.openAiApiKey;
   const { report, data } = await executeReviewWithMetadata(buildActionReviewOptions(event, inputs));
   const reportPath = join(process.env.RUNNER_TEMP ?? process.cwd(), 'oss-pr-reviewer-report.md');
   await writeActionReport(report, reportPath, process.env.GITHUB_STEP_SUMMARY);
@@ -47,7 +39,11 @@ async function main(): Promise<void> {
 try {
   await main();
 } catch (error) {
-  const secrets = [process.env.GITHUB_TOKEN ?? '', process.env.OPENAI_API_KEY ?? ''];
+  const secrets = [
+    process.env.GITHUB_TOKEN ?? '',
+    process.env.OPENAI_API_KEY ?? '',
+    process.env.ACTION_API_KEY ?? '',
+  ];
   process.stderr.write(
     `${redactSecrets(error instanceof Error ? error.message : 'Unexpected GitHub Action error.', secrets)}\n`,
   );

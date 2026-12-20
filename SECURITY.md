@@ -21,3 +21,9 @@ Only the latest release line is actively supported. Security fixes may be backpo
 - Comment updates require the stable `<!-- oss-pr-reviewer -->` marker and an expected bot author. Unrelated user comments are not modified, older duplicate tool comments are not deleted, and comment bodies are bounded and mention-neutralized before publishing.
 - Reports may contain code-derived text. JSON currently serializes the raw PR body and fetched file patches, including content excluded from AI input, without a `schemaVersion`. Review output before sharing it outside the intended maintainer context; ignore rules do not redact saved JSON.
 - Provider and GitHub errors are normalized without intentionally printing credentials.
+
+## Provider destinations
+
+The chosen endpoint receives PR metadata, rendered guidance and patches. Configure it only through trusted operator inputs. Use a dedicated `OSS_PR_REVIEWER_API_KEY` or Action `api-key` for compatible endpoints. The compatible adapter ignores OpenAI SDK credentials and headers. The legacy OpenAI adapter still honors SDK environment settings such as `OPENAI_BASE_URL`. Review those settings before using a new runner.
+
+The reviewer rejects redirects and never falls back across providers or models. A gateway can still route requests internally. Pin the backend and disable fallback in the gateway when required. Keep unauthenticated services isolated. The Action blocks unauthenticated fork reviews.

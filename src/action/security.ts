@@ -1,10 +1,17 @@
+import { DEFAULT_PROVIDER } from '../ai/factory.js';
+import type { ActionEnvironment } from './inputs.js';
+
 export function assertActionCredentialsAvailable(
   event: { isFork: boolean },
-  environment: { OPENAI_API_KEY?: string },
+  environment: ActionEnvironment,
 ): void {
-  if (event.isFork && !environment.OPENAI_API_KEY) {
+  if (!event.isFork) return;
+  const provider = environment.ACTION_PROVIDER?.trim() || DEFAULT_PROVIDER;
+  const key =
+    provider === DEFAULT_PROVIDER ? environment.OPENAI_API_KEY : environment.ACTION_API_KEY;
+  if (!key?.trim() || environment.ACTION_AUTH_MODE?.trim() === 'none') {
     throw new Error(
-      'OPENAI_API_KEY is unavailable for this fork pull request. GitHub does not expose repository secrets to pull_request workflows from forks.',
+      'A provider secret is required for this fork pull request. GitHub does not expose repository secrets to pull_request workflows from forks.',
     );
   }
 }

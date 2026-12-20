@@ -60,15 +60,37 @@ steps:
 
 ## Inputs
 
-| Input            | Required | Default                    | Purpose                                                                         |
-| ---------------- | -------- | -------------------------- | ------------------------------------------------------------------------------- |
-| `github-token`   | yes      | none                       | Token used to read PR metadata, patches, and trusted base-branch configuration. |
-| `openai-api-key` | yes      | none                       | Key used for the OpenAI review request.                                         |
-| `model`          | no       | `gpt-6-luna`               | OpenAI model name.                                                              |
-| `min-severity`   | no       | repository config or `low` | Finding threshold. CLI/Action input overrides repository configuration.         |
-| `post-comment`   | no       | `false`                    | Create or update the owned PR comment. Requires `pull-requests: write`.         |
+| Input             | Required          | Default                    | Purpose                                                                         |
+| ----------------- | ----------------- | -------------------------- | ------------------------------------------------------------------------------- |
+| `github-token`    | yes               | none                       | Token used to read PR metadata, patches, and trusted base-branch configuration. |
+| `provider`        | no                | `openai`                   | Use `openai-compatible` for a gateway.                                          |
+| `openai-api-key`  | OpenAI            | none                       | Existing OpenAI secret.                                                         |
+| `api-key`         | compatible bearer | none                       | Dedicated gateway secret.                                                       |
+| `model`           | compatible        | OpenAI adapter default     | Provider model ID.                                                              |
+| `base-url`        | compatible        | none                       | API root including its version prefix.                                          |
+| `auth-mode`       | no                | `bearer`                   | Explicit `none` disables auth for trusted compatible endpoints.                 |
+| `response-format` | no                | `json-object`              | Use `prompt` to omit JSON mode on compatible calls.                             |
+| `token-parameter` | no                | `max_tokens`               | Compatible endpoints can use `max_completion_tokens`.                           |
+| `temperature`     | no                | `omit`                     | Compatible endpoints can set `'0'`.                                             |
+| `min-severity`    | no                | repository config or `low` | Finding threshold. CLI/Action input overrides repository configuration.         |
+| `post-comment`    | no                | `false`                    | Create or update the owned PR comment. Requires `pull-requests: write`.         |
 
 The Action is advisory. A high or critical finding does not fail the job; configuration, API, or runtime failures do. If explicitly enabled comment publishing fails, the Action reports the error and exits non-zero after writing the bounded job summary and the full local report.
+
+### Compatible gateway example
+
+Use a trusted revision containing the compatible adapter. The older pinned OpenAI examples do not include these inputs. Replace the review step's `with` block with
+
+```yaml
+with:
+  github-token: ${{ secrets.GITHUB_TOKEN }}
+  provider: openai-compatible
+  api-key: ${{ secrets.REVIEW_GATEWAY_KEY }}
+  base-url: ${{ vars.REVIEW_GATEWAY_URL }}
+  model: ${{ vars.REVIEW_MODEL }}
+```
+
+Use trusted workflow configuration for the URL and model. The Action does not inherit the CLI provider profile. Fork events require the selected provider secret, even for a local server. See [provider settings](configuration.md#provider-settings) for transport limits.
 
 ## Permissions and Secrets
 

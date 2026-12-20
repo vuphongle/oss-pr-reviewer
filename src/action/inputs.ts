@@ -1,13 +1,15 @@
+import { createReviewProvider } from '../ai/factory.js';
+import type { ProviderSettings } from '../config/provider.js';
 import type { Severity } from '../types.js';
 import type { ReviewCommandOptions } from '../cli/commands/review.js';
 import type { PullRequestEvent } from './event.js';
 
 const severities: Severity[] = ['low', 'medium', 'high', 'critical'];
 
-export interface ActionInputs {
+export interface ActionInputs extends ProviderSettings {
   githubToken: string;
-  openAiApiKey: string;
-  model?: string;
+  openaiApiKey?: string;
+  apiKey?: string;
   minSeverity?: Severity;
   postComment: boolean;
 }
@@ -15,6 +17,13 @@ export interface ActionInputs {
 export interface ActionEnvironment {
   GITHUB_TOKEN?: string;
   OPENAI_API_KEY?: string;
+  ACTION_PROVIDER?: string;
+  ACTION_API_KEY?: string;
+  ACTION_BASE_URL?: string;
+  ACTION_AUTH_MODE?: string;
+  ACTION_RESPONSE_FORMAT?: string;
+  ACTION_TOKEN_PARAMETER?: string;
+  ACTION_TEMPERATURE?: string;
   ACTION_MODEL?: string;
   ACTION_MIN_SEVERITY?: string;
   ACTION_POST_COMMENT?: string;
@@ -22,9 +31,7 @@ export interface ActionEnvironment {
 
 export function parseActionInputs(environment: ActionEnvironment): ActionInputs {
   const githubToken = environment.GITHUB_TOKEN?.trim();
-  const openAiApiKey = environment.OPENAI_API_KEY?.trim();
   if (!githubToken) throw new Error('GITHUB_TOKEN is required for the GitHub Action.');
-  if (!openAiApiKey) throw new Error('OPENAI_API_KEY is required for the GitHub Action.');
 
   const model = environment.ACTION_MODEL?.trim() || undefined;
   const rawSeverity = environment.ACTION_MIN_SEVERITY?.trim() || undefined;
@@ -40,7 +47,14 @@ export function parseActionInputs(environment: ActionEnvironment): ActionInputs 
 
   return {
     githubToken,
-    openAiApiKey,
+    openaiApiKey: environment.OPENAI_API_KEY?.trim() || undefined,
+    apiKey: environment.ACTION_API_KEY?.trim() || undefined,
+    providerName: environment.ACTION_PROVIDER?.trim() || undefined,
+    baseUrl: environment.ACTION_BASE_URL?.trim() || undefined,
+    authMode: environment.ACTION_AUTH_MODE?.trim() || undefined,
+    responseFormat: environment.ACTION_RESPONSE_FORMAT?.trim() || undefined,
+    tokenParameter: environment.ACTION_TOKEN_PARAMETER?.trim() || undefined,
+    temperature: environment.ACTION_TEMPERATURE?.trim() || undefined,
     model,
     minSeverity: rawSeverity as Severity | undefined,
     postComment: rawPostComment === 'true',
@@ -49,11 +63,25 @@ export function parseActionInputs(environment: ActionEnvironment): ActionInputs 
 
 export function buildActionReviewOptions(
   event: PullRequestEvent,
-  inputs: Pick<ActionInputs, 'model' | 'minSeverity'>,
+  inputs: ActionInputs,
 ): ReviewCommandOptions {
+  const {
+    apiKey,
+    openaiApiKey,
+    providerName,
+    model,
+    baseUrl,
+    authMode,
+    responseFormat,
+    tokenParameter,
+    temperature,
+  } = inputs;
   return {
     url: event.url,
-    model: inputs.model,
+    provider: createReviewProvider(
+      { providerName, model, baseUrl, authMode, responseFormat, tokenParameter, temperature },
+      { apiKey, openaiApiKey },
+    ),
     minSeverity: inputs.minSeverity,
   };
 }

@@ -51,3 +51,31 @@ Defaults therefore allow `min(60,000 - 8,000 - 12,000, 120,000 - 2,000 - 20,000 
 `ignore.paths` accepts nonempty glob patterns compiled with picomatch. Matching files are excluded **before** unsupported-file normalization and batching, and appear in skipped-file reporting. Generated files are not automatically ignored: configure paths explicitly.
 
 Invalid YAML, unsupported versions, unknown top-level keys, and invalid values fail validation. Use only the supported settings above and check nested key spelling. Rules are untrusted review guidance, not system instructions, and cannot execute code or grant access to secrets.
+
+## Provider settings
+
+Select a provider in the CLI or Action. The repository YAML cannot choose an endpoint, model, authentication scheme or key. CLI flags override environment variables, which can also be loaded from a local `.env`. Explicitly switching away from the environment's provider discards its model and transport settings. The Action reads its [own inputs](github-actions.md#inputs).
+
+| CLI                 | Environment                       | Default or requirement                                                                |
+| ------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| `--provider`        | `OSS_PR_REVIEWER_PROVIDER`        | `openai` or `openai-compatible`. Defaults to `openai`.                                |
+| `--model`           | `OSS_PR_REVIEWER_MODEL`           | Existing OpenAI default. Required for compatible endpoints.                           |
+| Secret              | `OPENAI_API_KEY`                  | Required for OpenAI.                                                                  |
+| Secret              | `OSS_PR_REVIEWER_API_KEY`         | Required for compatible bearer authentication.                                        |
+| `--base-url`        | `OSS_PR_REVIEWER_BASE_URL`        | Required compatible API root, e.g. `https://gateway.example.com/proxy/v1`.            |
+| `--auth-mode`       | `OSS_PR_REVIEWER_AUTH_MODE`       | `bearer` by default. Explicit `none` sends no Authorization header.                   |
+| `--response-format` | `OSS_PR_REVIEWER_RESPONSE_FORMAT` | `json-object` by default. `prompt` omits the protocol field and still validates JSON. |
+| `--token-parameter` | `OSS_PR_REVIEWER_TOKEN_PARAMETER` | `max_tokens` by default. Select `max_completion_tokens` when required.                |
+| `--temperature`     | `OSS_PR_REVIEWER_TEMPERATURE`     | `omit` by default. Use `0` when supported.                                            |
+
+The last five settings apply only to the compatible adapter. It appends `/chat/completions` to the API root, preserving path prefixes. Use HTTPS without user information, query or fragment. HTTP is accepted on `localhost`, `127.0.0.1` and `[::1]` only. Configure the final URL directly. The reviewer does not follow redirects.
+
+For a local server without authentication, set `LOCAL_MODEL` to an installed model ID and run
+
+```bash
+node dist/cli/index.js review --repo owner/repository --pr 123 \
+  --provider openai-compatible --base-url http://127.0.0.1:11434/v1 \
+  --model "$LOCAL_MODEL" --auth-mode none --response-format prompt
+```
+
+Compatible endpoints must accept system and user messages, the selected output-token field, and return a non-streaming response with `choices[0].finish_reason: "stop"` and JSON text in `message.content`. The reviewer sends one model ID unchanged and never switches response modes automatically. Report serialization remains controlled by `--output-format`.

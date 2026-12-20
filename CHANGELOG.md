@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added opt-in OpenAI-compatible Chat Completions support in the CLI and GitHub Action with separate credentials, configurable request fields, bounded retries and optional per-batch execution metadata. Existing OpenAI workflows keep their defaults. Provider redirects are rejected.
+
 - Switched the CLI and Action default to `gpt-6-luna` ahead of the January 14, 2027 shutdown of `gpt-4o-mini`. Only Luna requests set `reasoning_effort: "none"`. See the [Action upgrade instructions](docs/github-actions.md#enable-the-action) for pinned workflows.
 
 ## 0.4.0

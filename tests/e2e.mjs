@@ -1,0 +1,157 @@
+// Drive the compiled entry points with synthetic GitHub reads and a real loopback HTTP server.
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import process from 'node:process';
+import { test } from 'node:test';
+import { promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
+import { parse } from 'yaml';
+
+test('compiled CLI and composite Action review the same synthetic PR', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'review-e2e-'));
+  const requests = [];
+  const server = createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    requests.push({ path: req.url, auth: req.headers.authorization, body: JSON.parse(body) });
+    res.setHeader('content-type', 'application/json');
+    if (req.url.startsWith('/fail/')) {
+      res.statusCode = 401;
+      res.end(JSON.stringify({ error: { message: 'do-not-echo upstream-secret' } }));
+      return;
+    }
+    const result = { summary: 'Local E2E result', riskLevel: 'unknown', findings: [] };
+    res.end(
+      JSON.stringify({
+        choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(result) } }],
+      }),
+    );
+  });
+  t.after(async () => {
+    server.closeAllConnections();
+    server.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const root = 'http://127.0.0.1:' + server.address().port;
+  const preload = join(dir, 'mock-github.mjs');
+  await writeFile(
+    preload,
+    `
+    const fetch = globalThis.fetch;
+    globalThis.fetch=async (url,init)=>{
+      const {origin,pathname}=new URL(url);
+      if(origin==='${root}') return fetch(url,init);
+      if(origin!=='https://api.github.com') throw Error('Unexpected network request');
+      if(pathname.endsWith('/pulls/1')) return Response.json({base:{sha:'base'},head:{sha:'head'},changed_files:1,title:'Example'});
+      if(pathname.endsWith('/pulls/1/files')) return Response.json([{filename:'a.js',status:'added',additions:1,deletions:0,patch:'@@ -0,0 +1 @@\\n+syntheticPatch()'}]);
+      if(pathname.endsWith('/contents/.oss-pr-reviewer.yml')) return Response.json({}, {status:404});
+      throw Error('Unexpected GitHub request');
+    };
+  `,
+  );
+  const run = (entry, args, env) =>
+    promisify(execFile)(
+      process.execPath,
+      ['--import', pathToFileURL(preload).href, resolve('dist', entry), ...args],
+      { cwd: dir, env: { OPENAI_BASE_URL: root + '/legacy', ...env }, timeout: 10000 },
+    );
+  const cli = (args, env) =>
+    run('cli/index.js', ['review', '--repo', 'demo/test', '--pr', '1', ...args], env);
+  const legacy = await cli([], { OPENAI_API_KEY: 'legacy-key' });
+  assert.match(legacy.stdout, /Local E2E result/);
+  const local = await cli(
+    [
+      '--provider',
+      'openai-compatible',
+      '--auth-mode',
+      'none',
+      '--base-url',
+      root + '/local',
+      '--model',
+      'local/id',
+      '--response-format',
+      'prompt',
+      '--output-format',
+      'json',
+    ],
+    {},
+  );
+  assert.equal(JSON.parse(local.stdout).result.summary, 'Local E2E result');
+  assert.equal(requests[1].body.response_format, undefined);
+  assert.equal(requests[1].body.model, 'local/id');
+  const settings = {
+    OSS_PR_REVIEWER_PROVIDER: 'openai-compatible',
+    OSS_PR_REVIEWER_BASE_URL: root + '/gateway',
+    OSS_PR_REVIEWER_MODEL: 'custom',
+    OSS_PR_REVIEWER_API_KEY: 'gateway-key',
+  };
+  const gateway = await cli([], { ...settings, OPENAI_API_KEY: 'unused' });
+  assert.equal(gateway.stdout, legacy.stdout);
+  const action = parse(await readFile('action.yml', 'utf8'));
+  const event = join(dir, 'event.json');
+  await writeFile(
+    event,
+    JSON.stringify({
+      action: 'opened',
+      pull_request: {
+        number: 1,
+        html_url: 'https://github.com/demo/test/pull/1',
+        head: { sha: 'head' },
+      },
+    }),
+  );
+  for (const [mode, inputs] of Object.entries({
+    legacy: { 'openai-api-key': 'legacy-key' },
+    gateway: {
+      provider: 'openai-compatible',
+      'api-key': 'gateway-key',
+      'base-url': root + '/gateway',
+      model: 'custom',
+      'token-parameter': 'max_completion_tokens',
+    },
+  })) {
+    const env = {
+      RUNNER_TEMP: dir,
+      GITHUB_EVENT_PATH: event,
+      GITHUB_STEP_SUMMARY: join(dir, mode + '.md'),
+      GITHUB_OUTPUT: join(dir, mode + '.out'),
+    };
+    inputs['github-token'] = 'github-only';
+    for (const [key, expr] of Object.entries(
+      action.runs.steps.find((s) => s.id === 'review').env,
+    )) {
+      const input = expr.match(/inputs\.([\w-]+)/)?.[1];
+      if (input) env[key] = inputs[input] ?? action.inputs[input].default ?? '';
+    }
+    await run('action/main.js', [], env);
+    assert.equal((await readFile(env.GITHUB_STEP_SUMMARY, 'utf8')).trim(), legacy.stdout.trim());
+    assert.match(await readFile(env.GITHUB_OUTPUT, 'utf8'), /comment-action<<.*\nskipped/);
+  }
+  assert.equal(requests[4].body.max_completion_tokens, 4096);
+  assert.equal(requests[0].body.model, requests[3].body.model);
+  await assert.rejects(
+    cli([], { ...settings, OSS_PR_REVIEWER_BASE_URL: root + '/fail', OPENAI_API_KEY: 'unused' }),
+    (error) => {
+      assert.match(error.stderr, /authentication failed/);
+      assert.doesNotMatch(error.stderr, /upstream-secret|gateway-key|unused/);
+      return true;
+    },
+  );
+  assert.deepEqual(
+    requests.map((r) => [r.path, r.auth]),
+    [
+      ['/legacy/chat/completions', 'Bearer legacy-key'],
+      ['/local/chat/completions', undefined],
+      ['/gateway/chat/completions', 'Bearer gateway-key'],
+      ['/legacy/chat/completions', 'Bearer legacy-key'],
+      ['/gateway/chat/completions', 'Bearer gateway-key'],
+      ['/fail/chat/completions', 'Bearer gateway-key'],
+    ],
+  );
+  for (const request of requests) assert.match(request.body.messages[1].content, /syntheticPatch/);
+});

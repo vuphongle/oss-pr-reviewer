@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import process from 'node:process';
 
 import { z } from 'zod';
@@ -11,6 +10,7 @@ const envSchema = z.object({
 export interface AppConfig {
   githubToken?: string;
   openaiApiKey?: string;
+  apiKey?: string;
 }
 
 export function loadConfig(env: typeof process.env = process.env): AppConfig {
@@ -21,16 +21,7 @@ export function loadConfig(env: typeof process.env = process.env): AppConfig {
 
   return {
     githubToken: parsed.GITHUB_TOKEN,
-    openaiApiKey: parsed.OPENAI_API_KEY,
+    openaiApiKey: parsed.OPENAI_API_KEY?.trim(),
+    apiKey: env.OSS_PR_REVIEWER_API_KEY?.trim(),
   };
-}
-
-export function requireOpenAiKey(config: AppConfig): string {
-  if (!config.openaiApiKey) {
-    throw new Error(
-      'OPENAI_API_KEY is required to run an AI review. Set it in the environment or .env.',
-    );
-  }
-
-  return config.openaiApiKey;
 }

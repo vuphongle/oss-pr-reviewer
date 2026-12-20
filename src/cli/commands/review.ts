@@ -1,7 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 
-import { requireOpenAiKey, loadConfig } from '../../config/index.js';
-import { OpenAiReviewProvider } from '../../ai/client.js';
+import { loadConfig } from '../../config/index.js';
+import { createReviewProvider } from '../../ai/factory.js';
+import { resolveProviderSettings, type ProviderSettings } from '../../config/provider.js';
 import type { ReviewProvider } from '../../ai/provider.js';
 import { GithubClient } from '../../github/client.js';
 import type { RepositoryFileReader } from '../../config/repository.js';
@@ -19,13 +20,12 @@ import { getConfiguredMinimumSeverity, loadRepositoryConfig } from '../../config
 
 export type ReportFormat = 'markdown' | 'json';
 
-export interface ReviewCommandOptions {
+export interface ReviewCommandOptions extends ProviderSettings {
   repo?: string;
   pr?: string;
   url?: string;
   output?: string;
   outputFormat?: ReportFormat;
-  model?: string;
   minSeverity?: Severity;
   maxBatches?: number;
   github?: Pick<GithubClient, 'getPullRequest'> & RepositoryFileReader;
@@ -43,7 +43,8 @@ export async function executeReviewWithMetadata(
   const maxBatches = options.maxBatches ?? DEFAULT_MAX_REVIEW_BATCHES;
   validateMaxBatches(maxBatches);
   const config = loadConfig();
-  const openAiApiKey = requireOpenAiKey(config);
+  const provider =
+    options.provider ?? createReviewProvider(resolveProviderSettings(options), config);
   const github = options.github ?? new GithubClient({ token: config.githubToken });
   const pullRequest = await github.getPullRequest(input.repository, input.number);
   const repositoryConfig = await loadRepositoryConfig(github, {
@@ -51,7 +52,6 @@ export async function executeReviewWithMetadata(
     repository: pullRequest.repository,
     ref: pullRequest.baseSha,
   });
-  const provider = options.provider ?? new OpenAiReviewProvider(openAiApiKey, options.model);
   const execution = await reviewPullRequest(
     pullRequest,
     provider,

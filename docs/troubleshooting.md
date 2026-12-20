@@ -15,3 +15,7 @@
 | Offline scorer rejects input                           | Build first, use manifest version 1, check unique case/label IDs, exact head, category, and valid anchors. Paths are relative to the manifest.                                                      |
 
 When reporting a bug, include the tool version or commit, Node version, command/options with credentials removed, expected behavior, and a minimal redacted reproduction. JSON reports contain raw body and patches: do not attach private code or secrets. See [security reporting](../SECURITY.md) for sensitive issues.
+
+## Compatible gateways
+
+If the gateway reports authentication failure, check its dedicated key and auth mode. For HTTP 404 check the version prefix in the base URL. The reviewer adds `/chat/completions`. For rejected parameters, check the token parameter and try explicit `--response-format prompt` if the endpoint lacks JSON mode. The model must still return valid review JSON. See [provider settings](configuration.md#provider-settings).
