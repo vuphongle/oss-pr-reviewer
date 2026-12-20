@@ -4,7 +4,7 @@ import { createReviewProvider } from '../src/ai/factory.js';
 import { assertActionCredentialsAvailable } from '../src/action/security.js';
 import { REVIEW_SYSTEM_PROMPT } from '../src/review/prompt.js';
 import { findingSchema, reviewResultSchema } from '../src/review/schema.js';
-import { pullRequestFixture, resultFixture } from './fixtures.js';
+import { reviewInputFixture, resultFixture } from './fixtures.js';
 
 const settings = { providerName: 'anthropic', model: 'custom-model' };
 const credentials = {
@@ -14,8 +14,7 @@ const credentials = {
   githubToken: 'github-only',
 };
 const input = {
-  pullRequest: pullRequestFixture,
-  batch: { files: pullRequestFixture.files.slice(0, 1), characterCount: 100 },
+  ...reviewInputFixture,
   reviewRules: [{ id: 'rule-one', description: 'Check boundaries' }],
 };
 const block = { type: 'text', text: JSON.stringify(resultFixture()) };

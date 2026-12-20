@@ -21,7 +21,7 @@
     "test:e2e": "node --test tests/e2e.mjs",
     "evaluate": "node dist/evaluation/cli.js",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.check.json",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

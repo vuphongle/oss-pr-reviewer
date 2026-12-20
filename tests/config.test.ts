@@ -132,13 +132,10 @@ describe('repository configuration', () => {
   });
 
   it('gives an explicit CLI value precedence over repository configuration', () => {
-    expect(
-      resolveMinimumSeverity('critical', { version: 1, review: { minSeverity: 'medium' } }),
-    ).toBe('critical');
-    expect(
-      resolveMinimumSeverity(undefined, { version: 1, review: { minSeverity: 'medium' } }),
-    ).toBe('medium');
-    expect(resolveMinimumSeverity(undefined, { version: 1, review: {} })).toBe('low');
+    const config = parseRepositoryConfig('version: 1\nreview:\n  minSeverity: medium');
+    expect(resolveMinimumSeverity('critical', config)).toBe('critical');
+    expect(resolveMinimumSeverity(undefined, config)).toBe('medium');
+    expect(resolveMinimumSeverity(undefined, parseRepositoryConfig('version: 1'))).toBe('low');
   });
 
   it('validates and exposes context budget overrides', () => {

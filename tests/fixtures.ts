@@ -1,4 +1,14 @@
-import type { PullRequest, ReviewFinding, ReviewResult } from '../src/types.js';
+import type { ReviewInput } from '../src/ai/provider.js';
+import type { PullRequest, ReviewableFile, ReviewFinding, ReviewResult } from '../src/types.js';
+
+const accountFile: ReviewableFile = {
+  path: 'src/api/account.ts',
+  status: 'modified',
+  additions: 5,
+  deletions: 1,
+  patch:
+    '@@ -10,2 +10,6 @@\n+export function getAccount(id: string) {\n+  return database.get(id);\n+}',
+};
 
 export const pullRequestFixture: PullRequest = {
   owner: 'example',
@@ -10,17 +20,15 @@ export const pullRequestFixture: PullRequest = {
   headSha: 'head-sha',
   changedFileCount: 3,
   files: [
-    {
-      path: 'src/api/account.ts',
-      status: 'modified',
-      additions: 5,
-      deletions: 1,
-      patch:
-        '@@ -10,2 +10,6 @@\n+export function getAccount(id: string) {\n+  return database.get(id);\n+}',
-    },
+    accountFile,
     { path: 'assets/logo.png', status: 'modified', additions: 0, deletions: 0 },
     { path: 'src/removed.ts', status: 'deleted', additions: 0, deletions: 4 },
   ],
+};
+
+export const reviewInputFixture: ReviewInput = {
+  pullRequest: pullRequestFixture,
+  batch: { files: [accountFile], characterCount: accountFile.patch.length },
 };
 
 export const findingFixture = (overrides: Partial<ReviewFinding> = {}): ReviewFinding => ({

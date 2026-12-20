@@ -2,7 +2,7 @@ import { OpenAiCompatibleReviewProvider } from '../src/ai/openai-compatible.js';
 import { createServer } from 'node:http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createReviewProvider } from '../src/ai/factory.js';
-import { pullRequestFixture, resultFixture } from './fixtures.js';
+import { reviewInputFixture as input, resultFixture } from './fixtures.js';
 
 const settings = {
   providerName: 'openai-compatible',
@@ -13,10 +13,6 @@ const credentials = {
   apiKey: 'gateway-only',
   openaiApiKey: 'secret',
   githubToken: 'github-secret',
-};
-const input = {
-  pullRequest: pullRequestFixture,
-  batch: { files: pullRequestFixture.files.slice(0, 1), characterCount: 100 },
 };
 const choice = { finish_reason: 'stop', message: { content: JSON.stringify(resultFixture()) } };
 const success = () => globalThis.Response.json({ choices: [choice] });

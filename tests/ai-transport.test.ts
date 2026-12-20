@@ -2,12 +2,8 @@ import OpenAI from 'openai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { OpenAiReviewProvider } from '../src/ai/client.js';
-import { pullRequestFixture } from './fixtures.js';
+import { reviewInputFixture as input } from './fixtures.js';
 
-const input = {
-  pullRequest: pullRequestFixture,
-  batch: { files: pullRequestFixture.files.slice(0, 1), characterCount: 100 },
-};
 const completion = {
   id: 'completion-test',
   model: 'gpt-6-luna',
@@ -98,7 +94,7 @@ describe('OpenAI SDK HTTP boundary', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it.each([{ 'x-should-retry': 'false' }, { 'retry-after': '120' }])(
+  it.each<Record<string, string>>([{ 'x-should-retry': 'false' }, { 'retry-after': '120' }])(
     'does not retry early when the provider prevents immediate retries: %j',
     async (headers) => {
       const fetch = vi.fn().mockImplementation(async () => rateLimit(headers));
