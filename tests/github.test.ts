@@ -379,7 +379,12 @@ describe('GitHub client', () => {
     const octokit = {
       repos: {
         getContent: vi.fn().mockResolvedValue({
-          data: { type: 'file', content: Buffer.from('version: 1').toString('base64') },
+          data: {
+            type: 'file',
+            encoding: 'base64',
+            size: 10,
+            content: Buffer.from('version: 1').toString('base64'),
+          },
         }),
       },
     };
@@ -414,7 +419,12 @@ describe('GitHub client', () => {
       .fn()
       .mockRejectedValueOnce({ status: 502, message: 'bad gateway' })
       .mockResolvedValueOnce({
-        data: { type: 'file', content: Buffer.from('ok').toString('base64') },
+        data: {
+          type: 'file',
+          encoding: 'base64',
+          size: 2,
+          content: Buffer.from('ok').toString('base64'),
+        },
       });
     const octokit = { repos: { getContent } } as never;
     await expect(

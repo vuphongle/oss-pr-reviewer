@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Apply repository ignores to both paths of a rename, stop on unreadable configuration and suppress raw GitHub API errors.
 - Added opt-in native Anthropic Messages reviews to the CLI and GitHub Action. Set an explicit model and a dedicated Anthropic key. Errors never switch providers or output modes.
 
 ## 0.5.0
