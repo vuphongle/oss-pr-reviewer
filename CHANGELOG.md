@@ -2,7 +2,7 @@
 
 ## 0.5.0
 
-[Released on GitHub](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.5.0) on 2026-12-20 UTC from `897d136`. Live CLI verification used the OpenAI-compatible adapter. Native OpenAI and experimental Anthropic were tested with fixtures during this milestone.
+[Released on GitHub](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.5.0) and [npm](https://www.npmjs.com/package/oss-pr-reviewer/v/0.5.0) on 2026-12-20 UTC from `897d136`. Live CLI verification used the OpenAI-compatible adapter. Native OpenAI and experimental Anthropic were tested with fixtures during this milestone.
 
 The stable scope covers the CLI and composite Action with OpenAI and explicitly configured OpenAI-compatible Chat Completions endpoints. Full review and Markdown remain the defaults. See [upgrade checks](README.md#upgrading-from-040).
 
