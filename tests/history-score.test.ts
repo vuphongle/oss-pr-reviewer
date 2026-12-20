@@ -1,0 +1,140 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import process from 'node:process';
+import { expect, it } from 'vitest';
+
+const folder = 'examples/evaluation/history';
+type Case = { pr: number; head: string; sha256: string; fileCount: number };
+type Row = Record<string, unknown>;
+
+function baseline(split = 'development'): Row[] {
+  const cases: Case[] = JSON.parse(readFileSync(join(folder, split + '.json'), 'utf8'));
+  return cases.flatMap(({ pr, head, sha256, fileCount }) =>
+    [1, 2].map((repeat) => ({
+      pr,
+      repeat,
+      head,
+      sha256,
+      elapsedMs: repeat,
+      reviewedFiles: fileCount,
+      rejections: 0,
+      inputTokens: 2,
+      outputTokens: 1,
+      costUsd: 0.25,
+      findings: [],
+    })),
+  );
+}
+function run(rows: unknown, split = 'development') {
+  const dir = mkdtempSync(join(tmpdir(), 'review-history-'));
+  try {
+    const path = join(dir, 'rows.json');
+    writeFileSync(path, JSON.stringify(rows));
+    return spawnSync(process.execPath, [join(folder, 'score.mjs'), split, path], {
+      encoding: 'utf8',
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+it('requires a matching anchor and new side, counts each label once and separates control alerts', () => {
+  const rows = baseline();
+  const find = (pr: number, repeat: number) =>
+    rows.find((r) => r.pr === pr && r.repeat === repeat)!;
+  const f = { file: 'src/action/output.ts', line: 9, side: 'new', id: 'summary-size' };
+  find(8, 1).findings = [f, { ...f, file: 'src/action/main.ts', line: 27 }];
+  find(8, 2).findings = [
+    { ...f, side: 'old' },
+    { ...f, line: 8 },
+    { ...f, file: 'wrong' },
+  ];
+  find(3, 1).findings = [{ ...f, id: null }];
+  find(27, 2).rejections = 2;
+  find(27, 2).reviewedFiles = 3;
+  const result = run(rows);
+  expect(result.status).toBe(0);
+  expect(JSON.parse(result.stdout)).toMatchObject({
+    attempts: 6,
+    completed: 6,
+    completionRate: 1,
+    truePositives: 1,
+    falsePositives: 5,
+    falseNegatives: 3,
+    precision: 1 / 6,
+    recall: 0.25,
+    duplicates: 1,
+    unsupportedAnchors: 3,
+    controlRuns: 2,
+    controlAlerts: 1,
+    reviewedFiles: 21,
+    changedFiles: 22,
+    coverage: 21 / 22,
+    rejections: 2,
+    meanMs: 1.5,
+    p50Ms: 1.5,
+    inputTokens: 12,
+    outputTokens: 6,
+    costUsd: 1.5,
+  });
+});
+
+it('keeps failed attempts visible without scoring them or assuming zero billing', () => {
+  const rows = baseline('held-out');
+  const { pr, repeat, head, sha256 } = rows[0];
+  rows[0] = { pr, repeat, head, sha256, error: 'timeout', elapsedMs: 100 };
+  const result = run(rows, 'held-out');
+  expect(JSON.parse(result.stdout)).toMatchObject({
+    split: 'held-out',
+    attempts: 10,
+    completed: 9,
+    completionRate: 0.9,
+    failures: [{ pr, repeat, elapsedMs: 100 }],
+    precision: null,
+    recall: 0,
+    falseNegatives: 6,
+    p50Ms: 2,
+    meanMs: 14 / 9,
+    inputTokens: null,
+    outputTokens: null,
+    costUsd: null,
+  });
+});
+
+it('keeps unknown usage separate from measured zero', () => {
+  const rows = baseline();
+  Object.assign(rows[0], { inputTokens: null, costUsd: null, outputTokens: 0 });
+  expect(JSON.parse(run(rows).stdout)).toMatchObject({
+    inputTokens: null,
+    outputTokens: 5,
+    costUsd: null,
+  });
+});
+
+it.each([
+  (rows: Row[]) => rows.pop(),
+  (rows: Row[]) => rows.push(rows[0]),
+  (rows: Row[]) => {
+    rows[0].head = 'wrong';
+  },
+  (rows: Row[]) => {
+    rows[0].sha256 = 'wrong';
+  },
+  (rows: Row[]) => {
+    rows[0].reviewedFiles = 100;
+  },
+  (rows: Row[]) => {
+    rows[0].rejections = -1;
+  },
+  (rows: Row[]) => {
+    rows[0].findings = [{ id: 'wrong', file: 'file', line: null, side: null }];
+  },
+])('rejects unreliable input %# instead of producing a partial score', (change) => {
+  const rows = baseline();
+  change(rows);
+  const result = run(rows);
+  expect(result.status).not.toBe(0);
+  expect(result.stdout).toBe('');
+});
