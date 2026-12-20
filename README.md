@@ -6,7 +6,7 @@ Review a GitHub pull request and save an advisory Markdown or JSON report. The C
 
 The [0.5.0 candidate](CHANGELOG.md#050-in-preparation) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Native Anthropic Messages is experimental. Use a source checkout while npm publication is pending.
 
-The CLI requires Node.js 20 or newer. For the checkout toolchain, use Node.js 20.19+ on the 20.x line or 22.12+ on the 22.x line, with npm.
+The CLI requires Node.js 20 or newer. For the checkout toolchain, use Node.js 20.19+ on the 20.x line or 22.13+ on the 22.x line, with npm.
 
 ```bash
 git clone https://github.com/vuphongle/oss-pr-reviewer.git
