@@ -20,3 +20,5 @@ node examples/evaluation/localization/prepare.mjs 101
 The command verifies the merge status, base and head revisions, and serialized input digest before emitting a single review input. The `pr` field in the manifest is the **case ID**. The input retains the real `upstreamPr` number for both directions. Each pair shares a neutral title and an empty body. Use the case ID for scoring. Keep directions and labels outside model requests.
 
 Keep both directions of each pair together. Use separate requests without conversation history. Compare identical input bytes, provider settings and repetition counts across versions. Measure only the first experiment on these pairs as fresh evaluation. Use new cases for subsequent tuning decisions. The cases are correlated, unusually small and too few to estimate general accuracy.
+
+[The first comparison](run-01/README.md) used this set. It is now historical data.

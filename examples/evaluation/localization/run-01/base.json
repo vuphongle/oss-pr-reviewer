@@ -1,0 +1,167 @@
+[
+  {
+    "pr": 101,
+    "head": "6793bd3e4ed15318746ed2511733f12a9932eb64",
+    "sha256": "320291c23cec7b0f6663b781d40e4013ef8c3f973500d057f72ca865406200c2",
+    "repeat": 1,
+    "elapsedMs": 15188,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "inputTokens": 973,
+    "outputTokens": 852,
+    "costUsd": null,
+    "findings": [
+      {
+        "file": "more_itertools/more.py",
+        "line": 1395,
+        "side": "new",
+        "id": "empty-tail"
+      }
+    ]
+  },
+  {
+    "pr": 101,
+    "head": "6793bd3e4ed15318746ed2511733f12a9932eb64",
+    "sha256": "320291c23cec7b0f6663b781d40e4013ef8c3f973500d057f72ca865406200c2",
+    "repeat": 2,
+    "elapsedMs": 18398,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "inputTokens": 973,
+    "outputTokens": 1121,
+    "costUsd": null,
+    "findings": [
+      {
+        "file": "more_itertools/more.py",
+        "line": 1394,
+        "side": "new",
+        "id": "empty-tail"
+      }
+    ]
+  },
+  {
+    "pr": 102,
+    "head": "9245cd04c043d0d646497934df72549943d5f868",
+    "sha256": "d1b8cf99b87fcf848b8609f4f743202cb7cbedf386419f7787a3048a98535c79",
+    "repeat": 1,
+    "elapsedMs": 12250,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "inputTokens": 973,
+    "outputTokens": 652,
+    "costUsd": null,
+    "findings": []
+  },
+  {
+    "pr": 102,
+    "head": "9245cd04c043d0d646497934df72549943d5f868",
+    "sha256": "d1b8cf99b87fcf848b8609f4f743202cb7cbedf386419f7787a3048a98535c79",
+    "repeat": 2,
+    "elapsedMs": 31958,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "inputTokens": 973,
+    "outputTokens": 2039,
+    "costUsd": null,
+    "findings": [
+      {
+        "file": "more_itertools/more.py",
+        "line": 1396,
+        "side": "new",
+        "id": null,
+        "assessment": {
+          "kind": "unsupported",
+          "evidence": "The excerpt excludes tests by construction. PR #659 includes exactly the proposed terminal case in test_max_split and already exercises nonempty tails."
+        }
+      }
+    ]
+  },
+  {
+    "pr": 103,
+    "head": "6b3b0fbaf2fc6abfe2b2f137e97e36bc845a215f",
+    "sha256": "96ebf4c1d00ed02b2bcc86d34958794f2999f287b8441108d6d5bffd4b84737c",
+    "repeat": 1,
+    "elapsedMs": 23342,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "inputTokens": 1178,
+    "outputTokens": 1427,
+    "costUsd": null,
+    "findings": [
+      {
+        "file": "index.js",
+        "line": 43,
+        "side": "new",
+        "id": null,
+        "assessment": {
+          "kind": "invalid",
+          "evidence": "PR #61 test.js requires '1 kibit' at 1025 and '977 kibit' at 1e6. The corresponding byte unit is 'kiB'."
+        }
+      }
+    ]
+  },
+  {
+    "pr": 103,
+    "head": "6b3b0fbaf2fc6abfe2b2f137e97e36bc845a215f",
+    "sha256": "96ebf4c1d00ed02b2bcc86d34958794f2999f287b8441108d6d5bffd4b84737c",
+    "repeat": 2,
+    "elapsedMs": 24968,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "inputTokens": 1178,
+    "outputTokens": 1620,
+    "costUsd": null,
+    "findings": [
+      {
+        "file": "index.js",
+        "line": 40,
+        "side": "new",
+        "id": null,
+        "assessment": {
+          "kind": "invalid",
+          "evidence": "Both BIT_UNITS[0] and BIBIT_UNITS[0] are 'b' at 6b3b0fb. PR #61 test.js explicitly expects '4 b'."
+        }
+      }
+    ]
+  },
+  {
+    "pr": 104,
+    "head": "1000ebed9048c1a78ac9514193492bc2c36798f6",
+    "sha256": "27b1cd991b0d4c49326ecaba348b291fba57899fa588c1edce4a1a564fafd6a3",
+    "repeat": 1,
+    "elapsedMs": 13914,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "inputTokens": 1178,
+    "outputTokens": 880,
+    "costUsd": null,
+    "findings": [
+      {
+        "file": "index.js",
+        "line": 62,
+        "side": "new",
+        "id": "binary-units"
+      }
+    ]
+  },
+  {
+    "pr": 104,
+    "head": "1000ebed9048c1a78ac9514193492bc2c36798f6",
+    "sha256": "27b1cd991b0d4c49326ecaba348b291fba57899fa588c1edce4a1a564fafd6a3",
+    "repeat": 2,
+    "elapsedMs": 13613,
+    "reviewedFiles": 1,
+    "rejections": 0,
+    "inputTokens": 1178,
+    "outputTokens": 857,
+    "costUsd": null,
+    "findings": [
+      {
+        "file": "index.js",
+        "line": 62,
+        "side": "new",
+        "id": "binary-units"
+      }
+    ]
+  }
+]

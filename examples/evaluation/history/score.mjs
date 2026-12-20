@@ -19,10 +19,16 @@ function readRecords(path) {
 }
 
 const [split, path, candidatePath] = process.argv.slice(2);
-if (![4, 5].includes(process.argv.length) || !['development', 'held-out'].includes(split)) {
-  throw new Error('Expected development or held-out followed by one or two results files.');
+if (
+  ![4, 5].includes(process.argv.length) ||
+  !['development', 'held-out', 'localization'].includes(split)
+) {
+  throw new Error(
+    'Expected development, held-out or localization followed by one or two results files.',
+  );
 }
-const cases = JSON.parse(readFileSync(new URL('./' + split + '.json', import.meta.url), 'utf8'));
+const manifest = split === 'localization' ? '../localization/cases.json' : './' + split + '.json';
+const cases = JSON.parse(readFileSync(new URL(manifest, import.meta.url), 'utf8'));
 const baseline = readRecords(path);
 const before = score(cases, baseline);
 let result = { split, ...before };

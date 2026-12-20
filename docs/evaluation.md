@@ -4,6 +4,8 @@ Unit tests establish deterministic parsing, batching, filtering, and output beha
 
 See the [historical PR quality set](../examples/evaluation/history/README.md) for independently verified labels, exact input reconstruction and the held-out protocol. The [first live comparison](../examples/evaluation/history/run-01/README.md) includes sanitized observations for offline scoring.
 
+The [numbered diff study](../examples/evaluation/localization/run-01/README.md) separates diagnosis from file and line accuracy on two public projects. Both studies are now historical. Use fresh cases for future independent comparisons.
+
 ## Run the synthetic starter
 
 From the checkout, with Node.js 20+:
