@@ -3,7 +3,7 @@ import type { PullRequest } from '../types.js';
 
 export function renderPreview(
   pullRequest: PullRequest,
-  { batches, coverage }: ReturnType<typeof planReview>,
+  { batches, coverage, scopeNotice }: ReturnType<typeof planReview>,
   maxBatches: number,
   format: 'markdown' | 'json' = 'markdown',
 ): string {
@@ -12,6 +12,7 @@ export function renderPreview(
   const paths = batches.map((batch) => batch.files.map((file) => file.path));
   const preview = {
     dryRun: true,
+    scopeNotice,
     headSha: pullRequest.headSha,
     baseSha: pullRequest.baseSha,
     ...counts,
@@ -26,6 +27,7 @@ export function renderPreview(
     '',
     'No provider requests were made.',
     '',
+    ...(scopeNotice ? [scopeNotice, ''] : []),
     `- Head: ${preview.headSha}`,
     `- Base: ${preview.baseSha}`,
     `- File list: ${preview.fileListStatus} (${preview.truncatedFileCount} unavailable)`,

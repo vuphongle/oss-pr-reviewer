@@ -2,7 +2,7 @@ import { Octokit } from '@octokit/rest';
 import { Buffer } from 'node:buffer';
 import { TextDecoder } from 'node:util';
 
-import type { PullRequest } from '../types.js';
+import type { ChangedFile, PullRequest } from '../types.js';
 import type { RepositoryReference } from './types.js';
 import type { RepositoryFileReader } from '../config/repository.js';
 import type { ReviewComment, ReviewCommentClient } from './comments.js';
@@ -86,6 +86,49 @@ export class GithubClient implements RepositoryFileReader, ReviewCommentClient {
     throw new Error(
       'Pull request changed during file acquisition. Retry when its base and head are stable.',
     );
+  }
+
+  async comparePaths(
+    reference: RepositoryReference,
+    baseline: string,
+    head: string,
+  ): Promise<Pick<ChangedFile, 'path' | 'previousPath'>[]> {
+    // One unpaginated response includes the final commit and at most 300 file changes.
+    const { data } = await this.read(() =>
+      this.octokit.repos.compareCommitsWithBasehead({
+        owner: reference.owner,
+        repo: reference.repository,
+        basehead: `${baseline}...${head}`,
+      }),
+    ).catch((error) => {
+      throw normalizeGithubError(error);
+    });
+    if (
+      data?.status !== 'ahead' ||
+      !(data.ahead_by > 0) ||
+      data.behind_by !== 0 ||
+      data.base_commit?.sha !== baseline ||
+      data.merge_base_commit?.sha !== baseline ||
+      !Array.isArray(data.commits) ||
+      data.commits.at(-1)?.sha !== head
+    ) {
+      throw new Error('Could not verify --since-head as an ancestor of the current PR head.');
+    }
+    if (!Array.isArray(data.files) || data.files.length >= 300) {
+      throw new Error('GitHub comparison file list missing or potentially truncated at 300 files.');
+    }
+    return data.files.map((file) => {
+      if (
+        typeof file?.filename !== 'string' ||
+        !file.filename ||
+        !file.status ||
+        (file.previous_filename !== undefined && typeof file.previous_filename !== 'string') ||
+        (file.status === 'renamed' && !file.previous_filename)
+      ) {
+        throw new Error('GitHub comparison is missing a file path.');
+      }
+      return { path: file.filename, previousPath: file.previous_filename };
+    });
   }
 
   async getPullRequestHeadSha(reference: RepositoryReference, number: number): Promise<string> {
