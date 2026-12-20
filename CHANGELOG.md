@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added CLI `review --dry-run` to preview coverage and batches without calling a review provider.
 - Added per-case file coverage and rejected finding counts to offline evaluation. Existing scores and review reports are unchanged.
 - Bundled the tested Octokit dependency tree so fresh CLI installs work with strict Node 20 engine checks. CI installs the same archive on Node 20 and 22.
 - Apply repository ignores to both paths of a rename, stop on unreadable configuration and suppress raw GitHub API errors.

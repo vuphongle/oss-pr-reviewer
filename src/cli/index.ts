@@ -21,6 +21,7 @@ const program = new Command()
 program
   .command('review')
   .description('Fetch and review a GitHub pull request')
+  .option('--dry-run', 'preview files and batches from GitHub without contacting a review provider')
   .option('--repo <owner/repository>', 'repository identifier; requires --pr')
   .option('--pr <number>', 'pull request number; requires --repo')
   .option('--url <url>', 'GitHub pull request URL')
@@ -44,6 +45,7 @@ program
   .action(
     async (
       options: ProviderSettings & {
+        dryRun?: boolean;
         repo?: string;
         pr?: string;
         url?: string;
