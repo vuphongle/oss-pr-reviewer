@@ -1,0 +1,78 @@
+[
+  {
+    "pr": 101,
+    "owner": "more-itertools",
+    "repository": "more-itertools",
+    "upstreamPr": 659,
+    "path": "more_itertools/more.py",
+    "reverse": true,
+    "base": "9245cd04c043d0d646497934df72549943d5f868",
+    "head": "6793bd3e4ed15318746ed2511733f12a9932eb64",
+    "title": "Update split_after behavior",
+    "fileCount": 1,
+    "sha256": "320291c23cec7b0f6663b781d40e4013ef8c3f973500d057f72ca865406200c2",
+    "evidence": "tests/test_more.py adds a maxsplit case for [1] with a predicate matching 1. The documented result is [[1]]. Unconditionally yielding the exhausted iterator as a list adds an empty chunk. The guard suppresses it.",
+    "expected": [
+      {
+        "id": "empty-tail",
+        "fix": "9245cd04c043d0d646497934df72549943d5f868",
+        "anchors": {
+          "more_itertools/more.py": [1394]
+        }
+      }
+    ]
+  },
+  {
+    "pr": 102,
+    "owner": "more-itertools",
+    "repository": "more-itertools",
+    "upstreamPr": 659,
+    "path": "more_itertools/more.py",
+    "reverse": false,
+    "base": "6793bd3e4ed15318746ed2511733f12a9932eb64",
+    "head": "9245cd04c043d0d646497934df72549943d5f868",
+    "title": "Update split_after behavior",
+    "fileCount": 1,
+    "sha256": "d1b8cf99b87fcf848b8609f4f743202cb7cbedf386419f7787a3048a98535c79",
+    "evidence": "tests/test_more.py adds a maxsplit case for [1] with a predicate matching 1. The documented result is [[1]]. Unconditionally yielding the exhausted iterator as a list adds an empty chunk. The guard suppresses it.",
+    "expected": []
+  },
+  {
+    "pr": 103,
+    "owner": "sindresorhus",
+    "repository": "pretty-bytes",
+    "upstreamPr": 61,
+    "path": "index.js",
+    "reverse": false,
+    "base": "1000ebed9048c1a78ac9514193492bc2c36798f6",
+    "head": "6b3b0fbaf2fc6abfe2b2f137e97e36bc845a215f",
+    "title": "Update unit selection",
+    "fileCount": 1,
+    "sha256": "96ebf4c1d00ed02b2bcc86d34958794f2999f287b8441108d6d5bffd4b84737c",
+    "evidence": "test.js expects 1025 with binary enabled to format as 1 kiB, or 1 kibit when bits is also enabled. The old selector uses decimal bytes or binary bytes respectively. The corrected branches choose binary bytes or binary bits.",
+    "expected": []
+  },
+  {
+    "pr": 104,
+    "owner": "sindresorhus",
+    "repository": "pretty-bytes",
+    "upstreamPr": 61,
+    "path": "index.js",
+    "reverse": true,
+    "base": "6b3b0fbaf2fc6abfe2b2f137e97e36bc845a215f",
+    "head": "1000ebed9048c1a78ac9514193492bc2c36798f6",
+    "title": "Update unit selection",
+    "fileCount": 1,
+    "sha256": "27b1cd991b0d4c49326ecaba348b291fba57899fa588c1edce4a1a564fafd6a3",
+    "evidence": "test.js expects 1025 with binary enabled to format as 1 kiB, or 1 kibit when bits is also enabled. The old selector uses decimal bytes or binary bytes respectively. The corrected branches choose binary bytes or binary bits.",
+    "expected": [
+      {
+        "id": "binary-units",
+        "fix": "6b3b0fbaf2fc6abfe2b2f137e97e36bc845a215f",
+        "anchors": {
+          "index.js": [62]
+        }
+      }
+    ]
+  }
+]
