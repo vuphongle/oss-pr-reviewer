@@ -28,6 +28,8 @@ npm install --prefix "$package_dir" --engine-strict --ignore-scripts "$package_d
 
 ## Run a review
 
+Run the CLI from a trusted directory. It loads local `.env` settings and the OpenAI SDK honors `OPENAI_BASE_URL`. Check endpoint settings before supplying credentials. Never run a credentialed review from an untrusted PR checkout.
+
 Replace the example repository and PR number. Supply `OPENAI_API_KEY` for the default provider and `GITHUB_TOKEN` where repository access requires it. You can use environment variables or copy the checkout's [.env.example](.env.example) to a private `.env` in the working directory. Keep credentials out of source control. Development tests and the offline scorer require no credentials.
 
 ```bash

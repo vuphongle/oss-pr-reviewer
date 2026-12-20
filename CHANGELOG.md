@@ -6,6 +6,8 @@ The stable scope covers the CLI and composite Action with OpenAI and explicitly 
 
 ### Review and installation
 
+- Flag high and critical findings with unsupported locations in the Markdown header. Original coordinates remain in JSON for manual review.
+- Report diagnosis and file and line accuracy separately from strict evaluation scores. Track verified novel claims and unsupported reports independently.
 - Added an offline paired scorer and [public PR evaluation records](examples/evaluation/history/run-01/README.md) with independent labels, measured coverage, failures and latency.
 - Reject an explicitly empty CLI `--min-severity` before review. An empty shell variable could previously suppress every finding.
 - Added opt-in incremental Action summaries using `review-scope: incremental` and a trusted `since-head` SHA. Full review remains the default.
