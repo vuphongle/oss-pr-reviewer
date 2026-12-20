@@ -33,7 +33,9 @@ const record = z.union([
 
 const ratio = (a, b) => (b === 0 ? null : a / b);
 
-function score(cases, rows) {
+const keyOf = (row) => row.pr + '/' + row.repeat;
+
+function score(cases, rows, pairedKeys) {
   const pending = new Set(cases.flatMap((c) => [c.pr + '/1', c.pr + '/2']));
   const completed = [];
   const failures = [];
@@ -47,10 +49,11 @@ function score(cases, rows) {
     controlAlerts = 0;
   for (const row of rows) {
     const ref = cases.find((c) => c.pr === row.pr);
-    const key = row.pr + '/' + row.repeat;
+    const key = keyOf(row);
     if (!ref || row.head !== ref.head || row.sha256 !== ref.sha256 || !pending.delete(key)) {
       throw new Error('Unknown, mismatched or repeated case ' + key);
     }
+    if (pairedKeys && !pairedKeys.has(key)) continue;
     if ('error' in row) {
       failures.push({ pr: row.pr, repeat: row.repeat, elapsedMs: row.elapsedMs });
       continue;
@@ -90,14 +93,15 @@ function score(cases, rows) {
   }
   if (pending.size) throw new Error('Missing case(s) ' + [...pending].join(', '));
   const sum = (field) => completed.reduce((n, row) => n + row[field], 0);
-  const total = (field) => (rows.every((row) => row[field] != null) ? sum(field) : null);
+  const total = (field) =>
+    n && !failures.length && completed.every((row) => row[field] != null) ? sum(field) : null;
   const times = completed.map((row) => row.elapsedMs).sort((a, b) => a - b);
   const n = completed.length;
   const reviewedFiles = sum('reviewedFiles');
   return {
-    attempts: rows.length,
+    attempts: n + failures.length,
     completed: n,
-    completionRate: ratio(n, rows.length),
+    completionRate: ratio(n, n + failures.length),
     failures,
     truePositives,
     falsePositives,
@@ -120,17 +124,46 @@ function score(cases, rows) {
   };
 }
 
-const [split, path] = process.argv.slice(2);
-if (process.argv.length !== 4 || !['development', 'held-out'].includes(split)) {
-  throw new Error('Expected development or held-out followed by a results file.');
+function readRecords(path) {
+  let input;
+  try {
+    input = JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    throw new Error('Could not read results as JSON.');
+  }
+  const data = z.array(record).safeParse(input);
+  if (!data.success) throw new Error('Invalid adjudication records. Check the history README.');
+  return data.data;
+}
+
+const [split, path, candidatePath] = process.argv.slice(2);
+if (![4, 5].includes(process.argv.length) || !['development', 'held-out'].includes(split)) {
+  throw new Error('Expected development or held-out followed by one or two results files.');
 }
 const cases = JSON.parse(readFileSync(new URL('./' + split + '.json', import.meta.url), 'utf8'));
-let input;
-try {
-  input = JSON.parse(readFileSync(path, 'utf8'));
-} catch {
-  throw new Error('Could not read results as JSON.');
+const baseline = readRecords(path);
+const before = score(cases, baseline);
+let result = { split, ...before };
+if (candidatePath !== undefined) {
+  const candidate = readRecords(candidatePath);
+  const after = score(cases, candidate);
+  // Both inputs have passed full validation, including rows outside the intersection.
+  const complete = (row) => !('error' in row);
+  const keys = new Set(baseline.filter(complete).map(keyOf));
+  const pairedKeys = new Set(
+    candidate
+      .filter(complete)
+      .map(keyOf)
+      .filter((key) => keys.has(key)),
+  );
+  result = {
+    split,
+    baseline: before,
+    candidate: after,
+    paired: {
+      baseline: score(cases, baseline, pairedKeys),
+      candidate: score(cases, candidate, pairedKeys),
+    },
+  };
 }
-const data = z.array(record).safeParse(input);
-if (!data.success) throw new Error('Invalid adjudication records. Check the history README.');
-process.stdout.write(JSON.stringify({ split, ...score(cases, data.data) }, null, 2) + '\n');
+process.stdout.write(JSON.stringify(result, null, 2) + '\n');

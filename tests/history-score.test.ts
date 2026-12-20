@@ -27,12 +27,18 @@ function baseline(split = 'development'): Row[] {
     })),
   );
 }
-function run(rows: unknown, split = 'development') {
+function run(rows: unknown, split = 'development', candidate?: Row[]) {
   const dir = mkdtempSync(join(tmpdir(), 'review-history-'));
   try {
     const path = join(dir, 'rows.json');
     writeFileSync(path, JSON.stringify(rows));
-    return spawnSync(process.execPath, [join(folder, 'score.mjs'), split, path], {
+    const args = [join(folder, 'score.mjs'), split, path];
+    if (candidate) {
+      const second = join(dir, 'candidate.json');
+      writeFileSync(second, JSON.stringify(candidate));
+      args.push(second);
+    }
+    return spawnSync(process.execPath, args, {
       encoding: 'utf8',
     });
   } finally {
@@ -137,4 +143,40 @@ it.each([
   const result = run(rows);
   expect(result.status).not.toBe(0);
   expect(result.stdout).toBe('');
+});
+
+function failed({ pr, repeat, head, sha256 }: Row): Row {
+  return { pr, repeat, head, sha256, elapsedMs: 100, error: 'timeout' };
+}
+
+it('pairs by PR and repeat while keeping all attempts in the individual results', () => {
+  const before = baseline();
+  const after = baseline().reverse();
+  before[2] = failed(before[2]);
+  after[0] = failed(after[0]);
+  after[3].findings = [{ id: 'summary-size', file: 'src/action/output.ts', line: 9, side: 'new' }];
+  const result = run(before, 'development', after);
+  expect(JSON.parse(result.stdout)).toMatchObject({
+    baseline: { completed: 5, falseNegatives: 3, costUsd: null },
+    candidate: { completed: 5, truePositives: 1, costUsd: null },
+    paired: {
+      baseline: { completed: 4, falseNegatives: 2, meanMs: 1.5, costUsd: 1 },
+      candidate: { completed: 4, truePositives: 0, falseNegatives: 2, meanMs: 1.5, costUsd: 1 },
+    },
+  });
+  after[3].reviewedFiles = 1000;
+  expect(run(before, 'development', after).status).not.toBe(0);
+});
+
+it('leaves rates and measurements unavailable when there are no completed pairs', () => {
+  const result = run(baseline(), 'development', baseline().map(failed));
+  const empty = {
+    completed: 0,
+    completionRate: null,
+    precision: null,
+    recall: null,
+    meanMs: null,
+    costUsd: null,
+  };
+  expect(JSON.parse(result.stdout).paired).toMatchObject({ baseline: empty, candidate: empty });
 });

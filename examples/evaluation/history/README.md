@@ -40,3 +40,13 @@ Include each PR in the selected split exactly twice. Each row needs `pr`, `repea
 - `findings` lists every retained finding exactly once. Each entry has `file`, `line` (positive integer or `null`), `side` (report `diffSide`, or `null` if absent) and `id`. An independent adjudicator assigns the expected label ID only for the same mechanism and impact, or `null` for an unmatched claim. Keep the actual location even on a wrong anchor.
 
 The command validates split membership, input identity, repeat completeness and the supplied counts. It cannot verify a reviewer's judgment or detect mixed versions from these fields. It counts duplicate valid matches and diagnosis matches with unsupported anchors as false positives. Each control run with at least one retained finding contributes one control alert. Quality, coverage and latency use completed runs. The median averages the middle pair for an even number of runs. Completion rate includes failures, which are listed by PR, repeat and latency. Each usage or cost total stays `null` if any attempt lacks that measurement. No provider or GitHub access is needed.
+
+## Compare paired runs offline
+
+Pass the baseline and candidate arrays together to reproduce a comparison.
+
+```sh
+node examples/evaluation/history/score.mjs held-out before.json after.json
+```
+
+The top-level `baseline` and `candidate` include all attempts. Compare completion and failures there. The two entries inside `paired` include only PR and repeat pairs completed in both files, regardless of input order. Compare precision, recall, latency and usage there. An empty intersection has zero observations and unavailable rates and measurements. Both files must pass the full input checks, including rows omitted from the paired comparison.
