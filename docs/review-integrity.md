@@ -72,3 +72,5 @@ For example, an excluded record preserves the provider finding and explains why 
 ```
 
 Markdown reports show retained line coordinates, rejection counts, reasons, and a warning when findings were excluded. If all findings are excluded, the findings section explains that no findings with supported locations remain and requests maintainer review. Location validation establishes only that the cited location was supplied to the provider; it does not establish that the claimed issue is correct. File-level findings, summaries, and retained findings still require maintainer judgment.
+
+When the provider reports a high or critical finding at an unsupported location, the Markdown header flags it for manual review, even if lower-severity findings remain. Rejected entries retain their original coordinates and full details in JSON. The reviewer never moves a claim to a nearby line. A file-level claim with a valid path and a null line remains eligible for normal filtering.
