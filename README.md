@@ -2,14 +2,28 @@
 
 Review a GitHub pull request and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
 
-## Install from a checkout
+## Install v0.5.0
 
-The [0.5.0 candidate](CHANGELOG.md#050-in-preparation) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Native Anthropic Messages is experimental. Use a source checkout while npm publication is pending.
+The [GitHub release](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.5.0) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Live verification used a compatible gateway. The native OpenAI adapter was tested with fixtures only in this release cycle. Native Anthropic Messages is **experimental** and has not been verified against the live API.
 
-The CLI requires Node.js 20 or newer. For the checkout toolchain, use Node.js 20.19+ on the 20.x line or 22.13+ on the 22.x line, with npm.
+Use Node.js 20 or newer. From a clean directory on macOS or Linux with GitHub CLI installed, download the archive and verify it before installing.
 
 ```bash
-git clone https://github.com/vuphongle/oss-pr-reviewer.git
+gh release download v0.5.0 --repo vuphongle/oss-pr-reviewer --pattern '*.tgz' --pattern SHA256SUMS
+shasum -a 256 -c SHA256SUMS
+npm install --ignore-scripts --engine-strict ./oss-pr-reviewer-0.5.0.tgz
+./node_modules/.bin/oss-pr-reviewer --version
+./node_modules/.bin/oss-pr-reviewer review --help
+```
+
+Use `./node_modules/.bin/oss-pr-reviewer` in place of `node dist/cli/index.js` in the checkout examples below.
+
+## Install from a checkout
+
+For the checkout toolchain, use Node.js 20.19+ on the 20.x line or 22.13+ on the 22.x line, with npm.
+
+```bash
+git clone --branch v0.5.0 https://github.com/vuphongle/oss-pr-reviewer.git
 cd oss-pr-reviewer
 npm ci
 npm run build
