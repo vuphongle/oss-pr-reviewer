@@ -191,7 +191,7 @@ describe('GitHub Action security documentation', () => {
     expect(workflow).toMatch(/concurrency:/);
     expect(workflow).toMatch(/cancel-in-progress: true/);
     expect(workflow).toMatch(/github\.event\.pull_request\.number/);
-    expect(workflow).toMatch(/vuphongle\/oss-pr-reviewer@v0\.4\.0/);
+    expect(workflow).toMatch(/vuphongle\/oss-pr-reviewer@[0-9a-f]{40}\s/);
     expect(workflow).not.toMatch(/pull_request_target/);
   });
 
@@ -205,7 +205,7 @@ describe('GitHub Action security documentation', () => {
     expect(workflow).toMatch(/post-comment: true/);
     expect(workflow).toMatch(/concurrency:/);
     expect(workflow).toMatch(/cancel-in-progress: true/);
-    expect(workflow).toMatch(/vuphongle\/oss-pr-reviewer@v0\.4\.0/);
+    expect(workflow).toMatch(/vuphongle\/oss-pr-reviewer@[0-9a-f]{40}\s/);
     expect(workflow).not.toMatch(/pull_request_target/);
   });
 

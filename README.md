@@ -23,6 +23,8 @@ node dist/cli/index.js review --repo owner/repository --pr 123 --output-format j
 node dist/cli/index.js review --help
 ```
 
+The CLI and Action default to `gpt-6-luna`. Use `--model` or the Action's `model` input to override it. OpenAI [retires `gpt-4o-mini` on January 14, 2027](https://developers.openai.com/api/docs/deprecations). For workflows pinned to `v0.4.0`, follow the [Action upgrade instructions](docs/github-actions.md#enable-the-action).
+
 A finding looks like this **synthetic example**, not a confirmed vulnerability:
 
 ```markdown

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Switched the CLI and Action default to `gpt-6-luna` ahead of the January 14, 2027 shutdown of `gpt-4o-mini`. Only Luna requests set `reasoning_effort: "none"`. See the [Action upgrade instructions](docs/github-actions.md#enable-the-action) for pinned workflows.
+
 ## 0.4.0
 
 - Added opt-in GitHub Action PR comment output through `post-comment: true`; summary output remains the default.

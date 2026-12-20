@@ -21,13 +21,13 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@v0.4.0
+      - uses: vuphongle/oss-pr-reviewer@3a318a4c373a7ba54feb8c19e19981ee849e12b5
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-The example uses the tagged release rather than `main`. Pin the Action to a reviewed release or commit according to your repository's dependency policy.
+The examples pin the commit that adds GPT-6 Luna support. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
 
 The examples use a per-repository, per-pull-request concurrency group with `cancel-in-progress: true`, so a newer push cancels an older queued or running review where GitHub can cancel it. The publisher also re-reads the current PR head immediately before creating or updating a comment and skips publication when the reviewed head SHA is stale. This is best-effort protection: GitHub's comment-create API has no compare-and-swap or idempotency key, so already-running concurrent creations cannot receive a strict duplicate guarantee.
 
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@v0.4.0
+  - uses: vuphongle/oss-pr-reviewer@3a318a4c373a7ba54feb8c19e19981ee849e12b5
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -64,7 +64,7 @@ steps:
 | ---------------- | -------- | -------------------------- | ------------------------------------------------------------------------------- |
 | `github-token`   | yes      | none                       | Token used to read PR metadata, patches, and trusted base-branch configuration. |
 | `openai-api-key` | yes      | none                       | Key used for the OpenAI review request.                                         |
-| `model`          | no       | `gpt-4o-mini`              | OpenAI model name.                                                              |
+| `model`          | no       | `gpt-6-luna`               | OpenAI model name.                                                              |
 | `min-severity`   | no       | repository config or `low` | Finding threshold. CLI/Action input overrides repository configuration.         |
 | `post-comment`   | no       | `false`                    | Create or update the owned PR comment. Requires `pull-requests: write`.         |
 
