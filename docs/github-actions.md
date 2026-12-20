@@ -1,6 +1,6 @@
 # GitHub Actions
 
-`oss-pr-reviewer` v0.5.0 includes an opt-in composite GitHub Action for advisory pull request reviews. It reuses the existing CLI and review engine, then appends the generated Markdown report to the workflow job summary through `GITHUB_STEP_SUMMARY`. Comment publishing is separately opt-in.
+The current `oss-pr-reviewer` checkout includes an opt-in composite GitHub Action for advisory pull request reviews. It reuses the existing CLI and review engine, then appends the generated Markdown report to the workflow job summary through `GITHUB_STEP_SUMMARY`. Comment publishing is separately opt-in.
 
 ## Enable the Action
 
@@ -21,13 +21,13 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@3f2a5ed336289523067843b52a0b5aabd5d3d260
+      - uses: vuphongle/oss-pr-reviewer@fc16f2cce9b2c9fa06573bf4c5570a248eab65f7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-The examples pin a reviewed commit with the Luna default, OpenAI-compatible support and the unreleased Anthropic adapter. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
+The examples pin a reviewed commit that checks repository exclusions against both paths of a rename. It includes the Luna default, OpenAI-compatible support and the unreleased Anthropic adapter. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
 
 The examples use a per-repository, per-pull-request concurrency group with `cancel-in-progress: true`, so a newer push cancels an older queued or running review where GitHub can cancel it. The publisher also re-reads the current PR head immediately before creating or updating a comment and skips publication when the reviewed head SHA is stale. This is best-effort protection: GitHub's comment-create API has no compare-and-swap or idempotency key, so already-running concurrent creations cannot receive a strict duplicate guarantee.
 
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@3f2a5ed336289523067843b52a0b5aabd5d3d260
+  - uses: vuphongle/oss-pr-reviewer@fc16f2cce9b2c9fa06573bf4c5570a248eab65f7
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
