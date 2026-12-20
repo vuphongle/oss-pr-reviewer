@@ -33,6 +33,8 @@ npm run format
 npm run format:check
 ```
 
+`npm run typecheck` checks TypeScript in `src/` and `tests/` without emitting files. `npm run build` compiles only `src/` into `dist/`.
+
 Add deterministic unit coverage for new behavior. Do not make tests call GitHub or OpenAI. Update README and the relevant `docs/` page when public behavior changes.
 
 When changing repository configuration, preserve the trusted-base-commit boundary and add tests for invalid input, CLI precedence, rules, ignored paths, and budget behavior.

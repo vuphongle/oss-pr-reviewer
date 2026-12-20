@@ -27,15 +27,20 @@ import { URL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 
 describe('GitHub Action inputs', () => {
+  const event = {
+    url: 'https://github.com/octo/project/pull/12',
+    number: 12,
+    headSha: 'b'.repeat(40),
+    isFork: false,
+  };
+
   it('defaults to the same model as the CLI and provider', async () => {
     const action = parseYaml(await readTextFile(new URL('../action.yml', import.meta.url), 'utf8'));
     expect(action.inputs.model.default).toBeUndefined();
     expect(action.inputs['review-scope'].default).toBe('full');
     expect(action.inputs['openai-api-key'].required).toBe(false);
     const inputs = parseActionInputs({ GITHUB_TOKEN: 'github', OPENAI_API_KEY: 'openai' });
-    expect(
-      buildActionReviewOptions({ url: 'https://github.com/octo/project/pull/12' }, inputs).provider,
-    ).toBeInstanceOf(OpenAiReviewProvider);
+    expect(buildActionReviewOptions(event, inputs).provider).toBeInstanceOf(OpenAiReviewProvider);
   });
 
   it('parses required credentials and optional review settings', () => {
@@ -78,12 +83,6 @@ describe('GitHub Action inputs', () => {
 
   it('binds only incremental requests to the triggering event head', () => {
     const env = { GITHUB_TOKEN: 'github', OPENAI_API_KEY: 'key' };
-    const event = {
-      url: 'https://github.com/octo/project/pull/12',
-      number: 12,
-      headSha: 'b'.repeat(40),
-      isFork: false,
-    };
     const full = buildActionReviewOptions(event, parseActionInputs(env));
     expect(full.sinceHead).toBeUndefined();
     expect(full.expectedHeadSha).toBeUndefined();
@@ -132,15 +131,12 @@ describe('GitHub Action inputs', () => {
 
   it('maps action inputs to the existing review command contract', () => {
     expect(
-      buildActionReviewOptions(
-        { url: 'https://github.com/octo/project/pull/12' },
-        {
-          githubToken: 'github-token',
-          openaiApiKey: 'openai-key',
-          minSeverity: 'medium',
-          postComment: false,
-        },
-      ),
+      buildActionReviewOptions(event, {
+        githubToken: 'github-token',
+        openaiApiKey: 'openai-key',
+        minSeverity: 'medium',
+        postComment: false,
+      }),
     ).toEqual({
       url: 'https://github.com/octo/project/pull/12',
       minSeverity: 'medium',
@@ -219,17 +215,9 @@ describe('GitHub pull request event', () => {
   });
 
   it('explains why fork workflows cannot review without an OpenAI secret', () => {
-    expect(() =>
-      assertActionCredentialsAvailable(
-        {
-          url: 'https://github.com/octo/project/pull/12',
-          number: 12,
-          isFork: true,
-          headSha: 'head-sha',
-        },
-        {},
-      ),
-    ).toThrow(/does not expose repository secrets to pull_request workflows from forks/);
+    expect(() => assertActionCredentialsAvailable({ isFork: true }, {})).toThrow(
+      /does not expose repository secrets to pull_request workflows from forks/,
+    );
   });
 
   it('rejects unsupported actions and missing pull request metadata', () => {
