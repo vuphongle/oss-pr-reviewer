@@ -1,0 +1,107 @@
+name: One-time comment lifecycle acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  lifecycle:
+    if: >-
+      github.repository == 'vuphongle/oss-pr-reviewer' &&
+      github.actor == 'vuphongle' &&
+      github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'test/one-off-comment-cycle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      REVIEWED_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check for a clean test PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" | jq -e 'length == 0'
+      - name: Start local synthetic model
+        run: |
+          node > "$RUNNER_TEMP/gateway.log" 2>&1 <<'JS' &
+          const http = require('node:http');
+          http.createServer((req, res) => {
+            let body = '';
+            req.on('data', data => { body += data; });
+            req.on('end', () => {
+              const { model } = JSON.parse(body);
+              if (!['first', 'second'].includes(model) || req.headers.authorization) {
+                res.writeHead(400).end();
+                return;
+              }
+              const content = JSON.stringify({summary: 'Temporary Action acceptance check ' + model + ' ' + process.env.GITHUB_RUN_ID + '. Synthetic review.', findings: [], riskLevel: 'unknown'});
+              res.writeHead(200, {'content-type': 'application/json'});
+              res.end(JSON.stringify({choices:[{finish_reason:'stop', message:{content}}]}));
+            });
+          }).listen(18321,'127.0.0.1');
+          JS
+      - name: Create one test comment
+        id: first
+        uses: vuphongle/oss-pr-reviewer@fc16f2cce9b2c9fa06573bf4c5570a248eab65f7
+        with:
+          github-token: ${{ github.token }}
+          provider: openai-compatible
+          base-url: http://127.0.0.1:18321
+          auth-mode: none
+          model: first
+          post-comment: 'true'
+      - name: Verify the created comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRST_ID: ${{ steps.first.outputs.comment-id }}
+          RESULT: ${{ steps.first.outputs.comment-action }}
+        run: |
+          test "$RESULT" = created
+          [[ "$FIRST_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" | jq -e '
+            length == 1 and .[0].user.login == "github-actions[bot]" and
+            (.[0].id|tostring) == env.FIRST_ID and
+            (.[0].body|startswith("<!-- oss-pr-reviewer -->") and contains(env.REVIEWED_HEAD) and contains("Temporary Action acceptance check first " + env.GITHUB_RUN_ID))'
+      - name: Update that comment
+        id: second
+        uses: vuphongle/oss-pr-reviewer@fc16f2cce9b2c9fa06573bf4c5570a248eab65f7
+        with:
+          github-token: ${{ github.token }}
+          provider: openai-compatible
+          base-url: http://127.0.0.1:18321
+          auth-mode: none
+          model: second
+          post-comment: 'true'
+      - name: Verify updated body and stable ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRST_ID: ${{ steps.first.outputs.comment-id }}
+          SECOND_ID: ${{ steps.second.outputs.comment-id }}
+          RESULT: ${{ steps.second.outputs.comment-action }}
+        run: |
+          test "$RESULT" = updated
+          test "$FIRST_ID" = "$SECOND_ID"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" | jq -e '
+            length == 1 and .[0].user.login == "github-actions[bot]" and
+            (.[0].id|tostring) == env.FIRST_ID and
+            (.[0].body|contains(env.REVIEWED_HEAD) and contains("Temporary Action acceptance check second " + env.GITHUB_RUN_ID))'
+      - name: Remove only the verified test comment
+        if: always() && steps.first.outputs.comment-action == 'created'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRST_ID: ${{ steps.first.outputs.comment-id }}
+        run: |
+          [[ "$FIRST_ID" =~ ^[0-9]+$ ]]
+          endpoint="repos/$GITHUB_REPOSITORY/issues/$PR/comments"
+          gh api "$endpoint" | jq -e 'any(.[];
+            .user.login == "github-actions[bot]" and (.id|tostring) == env.FIRST_ID and
+            (.body|startswith("<!-- oss-pr-reviewer -->") and contains(env.REVIEWED_HEAD) and contains("Temporary Action acceptance check") and contains(env.GITHUB_RUN_ID)))'
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$FIRST_ID" --silent
+          gh api "$endpoint" | jq -e 'length == 0'
