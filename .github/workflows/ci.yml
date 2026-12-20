@@ -30,3 +30,13 @@ jobs:
         run: npm run build
       - name: Test built CLI and Action with local fixtures
         run: npm run test:e2e
+      - name: Pack and test installed CLI on Node 20
+        run: |
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          node tests/package.mjs "$RUNNER_TEMP"/oss-pr-reviewer-*.tgz
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the same archive on Node 22
+        run: node tests/package.mjs "$RUNNER_TEMP"/oss-pr-reviewer-*.tgz
