@@ -13,16 +13,19 @@ export function filterFindings(findings: ReviewFinding[], minimum: Severity): Re
 }
 
 export function deduplicateFindings(findings: ReviewFinding[]): ReviewFinding[] {
-  const seen = new Set<string>();
-  return findings.filter((finding) => {
-    const key = [
+  const strongest = new Map<string, ReviewFinding>();
+  for (const finding of findings) {
+    const key = JSON.stringify([
       finding.file,
-      finding.line ?? '',
+      finding.line,
+      finding.diffSide,
       finding.title.toLowerCase(),
       finding.category,
-    ].join('|');
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+    ]);
+    const previous = strongest.get(key);
+    if (!previous || severityOrder[finding.severity] > severityOrder[previous.severity]) {
+      strongest.set(key, finding);
+    }
+  }
+  return [...strongest.values()];
 }

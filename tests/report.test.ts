@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { boundSummary } from '../src/action/summary.js';
 import { renderMarkdown } from '../src/report/markdown.js';
 import { renderJson } from '../src/report/json.js';
 import { findingFixture, pullRequestFixture, resultFixture } from './fixtures.js';
@@ -56,7 +57,10 @@ describe('Markdown report', () => {
       batchCount: 0,
     });
     expect(report).toContain('- Risk: Unknown');
-    expect(report).toContain('No significant issues');
+    expect(report).toContain('No provider review ran');
+    expect(report).not.toContain('No significant issues');
+    const summary = boundSummary(report + 'x'.repeat(2000), 1024);
+    expect(summary.match(/No provider review ran/g)).toHaveLength(1);
   });
   it('prominently marks truncated GitHub file lists as incomplete', () => {
     const report = renderMarkdown({
