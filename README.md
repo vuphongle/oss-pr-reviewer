@@ -2,7 +2,7 @@
 
 Review one GitHub pull request with OpenAI or an OpenAI-compatible endpoint and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
 
-Requires Node.js 20 or newer. The checkout is version 0.4.0; this repository has not published the package to npm. Use the built CLI from a checkout:
+Requires Node.js 20 or newer. The checkout is version 0.5.0; this repository has not published the package to npm. Use the built CLI from a checkout:
 
 ```bash
 git clone https://github.com/vuphongle/oss-pr-reviewer.git

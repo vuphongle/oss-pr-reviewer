@@ -1,6 +1,6 @@
 # GitHub Actions
 
-`oss-pr-reviewer` v0.4.0 includes an opt-in composite GitHub Action for advisory pull request reviews. It reuses the existing CLI and review engine, then appends the generated Markdown report to the workflow job summary through `GITHUB_STEP_SUMMARY`. Comment publishing is separately opt-in.
+`oss-pr-reviewer` v0.5.0 includes an opt-in composite GitHub Action for advisory pull request reviews. It reuses the existing CLI and review engine, then appends the generated Markdown report to the workflow job summary through `GITHUB_STEP_SUMMARY`. Comment publishing is separately opt-in.
 
 ## Enable the Action
 
@@ -21,13 +21,13 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@3a318a4c373a7ba54feb8c19e19981ee849e12b5
+      - uses: vuphongle/oss-pr-reviewer@4d8920edf7fc3cd6df0efc4e03397e93b83b7b7f
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-The examples pin the commit that adds GPT-6 Luna support. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
+The examples pin a reviewed commit with the Luna default and OpenAI-compatible support. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
 
 The examples use a per-repository, per-pull-request concurrency group with `cancel-in-progress: true`, so a newer push cancels an older queued or running review where GitHub can cancel it. The publisher also re-reads the current PR head immediately before creating or updating a comment and skips publication when the reviewed head SHA is stale. This is best-effort protection: GitHub's comment-create API has no compare-and-swap or idempotency key, so already-running concurrent creations cannot receive a strict duplicate guarantee.
 
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@3a318a4c373a7ba54feb8c19e19981ee849e12b5
+  - uses: vuphongle/oss-pr-reviewer@4d8920edf7fc3cd6df0efc4e03397e93b83b7b7f
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -79,7 +79,7 @@ The Action is advisory. A high or critical finding does not fail the job; config
 
 ### Compatible gateway example
 
-Use a trusted revision containing the compatible adapter. The older pinned OpenAI examples do not include these inputs. Replace the review step's `with` block with
+Use the pinned revision above or a later trusted revision with the compatible adapter. Replace the review step's `with` block with
 
 ```yaml
 with:

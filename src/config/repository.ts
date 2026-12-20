@@ -38,9 +38,9 @@ const repositoryConfigSchema = z
           Math.max(0, rules.length - 1);
         if (totalCharacters > MAX_TOTAL_RULE_CHARACTERS) {
           context.addIssue({
-            code: z.ZodIssueCode.too_big,
+            code: 'too_big',
             maximum: MAX_TOTAL_RULE_CHARACTERS,
-            type: 'string',
+            origin: 'string',
             inclusive: true,
             message: `combined rendered rule guidance must be at most ${MAX_TOTAL_RULE_CHARACTERS} characters`,
           });
@@ -54,7 +54,7 @@ const repositoryConfigSchema = z
           .default([]),
       })
       .strict()
-      .default({}),
+      .prefault({}),
     context: z
       .object({
         maxFilesPerBatch: z.number().int().positive().max(100).optional(),

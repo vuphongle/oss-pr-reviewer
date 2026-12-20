@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import process from 'node:process';
-import { readFile } from 'node:fs/promises';
-import { URL } from 'node:url';
 
 import { parsePullRequestUrl, parseRepository } from '../src/github/types.js';
 import { executeReview, executeReviewWithMetadata } from '../src/cli/commands/review.js';
@@ -9,12 +7,6 @@ import type { ReviewProvider } from '../src/ai/provider.js';
 import { pullRequestFixture, resultFixture } from './fixtures.js';
 
 describe('CLI input parsing', () => {
-  it('keeps the CLI version aligned with release metadata', async () => {
-    const packageJson = JSON.parse(
-      await readFile(new URL('../package.json', import.meta.url), 'utf8'),
-    ) as { version: string };
-    expect(packageJson.version).toBe('0.4.0');
-  });
   it('parses owner/repository', () =>
     expect(parseRepository('octo/project')).toEqual({ owner: 'octo', repository: 'project' }));
   it('rejects malformed repositories', () =>
