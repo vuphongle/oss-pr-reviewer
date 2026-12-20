@@ -9,6 +9,9 @@
   "files": [
     "dist"
   ],
+  "bundleDependencies": [
+    "@octokit/rest"
+  ],
   "engines": {
     "node": ">=20"
   },
