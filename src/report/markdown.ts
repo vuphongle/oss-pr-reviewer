@@ -3,12 +3,7 @@ import type { ReviewFinding, ReviewReportData, Severity } from '../types.js';
 export function renderMarkdown(data: ReviewReportData): string {
   const { pullRequest, result, skippedFiles } = data;
   const counts = countFindings(result.findings);
-  const findings =
-    result.findings.length === 0
-      ? data.rejectedFindings?.length
-        ? 'No findings with supported locations remain. Provider findings were rejected; maintainer review is required.'
-        : 'No significant issues were identified in the reviewed diff.'
-      : result.findings.map(renderFinding).join('\n\n');
+  const findings = renderFindings(data);
   const skipped =
     skippedFiles.length === 0
       ? '- None'
@@ -64,6 +59,14 @@ ${skipped}
 ${rejectionNotice}
 > Automated AI review assists maintainer review; it does not replace human review, testing, or security auditing. Findings are based only on the supplied pull request context.
 `;
+}
+
+function renderFindings(data: ReviewReportData): string {
+  if (data.result.findings.length) return data.result.findings.map(renderFinding).join('\n\n');
+  if (data.batchCount === 0) return 'No provider review ran because no patches were reviewable.';
+  if (data.rejectedFindings?.length)
+    return 'No findings with supported locations remain. Provider findings were rejected; maintainer review is required.';
+  return 'No significant issues were identified in the reviewed diff.';
 }
 
 function renderFinding(finding: ReviewFinding): string {

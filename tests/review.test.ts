@@ -26,6 +26,18 @@ describe('severity and findings', () => {
     expect(
       deduplicateFindings([findingFixture(), findingFixture(), findingFixture({ line: 12 })]),
     ).toHaveLength(2));
+  it('keeps the first position and the first equally severe finding', () => {
+    const low = findingFixture({ severity: 'low' });
+    const other = findingFixture({ line: null });
+    const high = findingFixture();
+    const tie = findingFixture({ recommendation: 'Alternative' });
+    expect(deduplicateFindings([low, other, high, tie])).toEqual([high, other]);
+  });
+  it('distinguishes delimiters in paths from delimiters in titles', () => {
+    const first = findingFixture({ file: 'a', line: 1, title: '2|missing check' });
+    const second = findingFixture({ file: 'a|1', line: 2, title: 'missing check' });
+    expect(deduplicateFindings([first, second])).toEqual([first, second]);
+  });
 });
 
 describe('normalization and batching', () => {
@@ -88,6 +100,38 @@ describe('review pipeline', () => {
     expect(execution.truncatedFileCount).toBe(0);
     expect(execution.ignoredFileCount).toBe(0);
     expect(execution.batchCount).toBe(1);
+  });
+
+  it('retains critical duplicates before threshold filtering regardless of order', async () => {
+    const low = findingFixture({ severity: 'low', title: 'missing authorization check' });
+    const critical = findingFixture({ severity: 'critical', recommendation: 'Block access' });
+    for (const findings of [
+      [low, critical],
+      [critical, low],
+    ]) {
+      const provider = { review: async () => resultFixture({ findings }) };
+      const { result } = await reviewPullRequest(pullRequestFixture, provider, 'high');
+      expect(result.findings).toEqual([{ ...critical, diffSide: 'new' }]);
+      expect(result.riskLevel).toBe('critical');
+    }
+  });
+
+  it('keeps findings on opposite sides of the same renamed line', async () => {
+    const file = {
+      ...pullRequestFixture.files[0],
+      previousPath: 'old.ts',
+      status: 'renamed',
+      patch: '@@ -11 +11 @@\n-old\n+new',
+    };
+    const findings = [findingFixture({ file: file.previousPath }), findingFixture()];
+    const { result } = await reviewPullRequest(
+      { ...pullRequestFixture, changedFileCount: 1, files: [file] },
+      { review: async () => resultFixture({ findings }) },
+    );
+    expect(result.findings.map(({ file, diffSide }) => [file, diffSide])).toEqual([
+      [file.path, 'old'],
+      [file.path, 'new'],
+    ]);
   });
 
   it('marks the review incomplete when GitHub returns fewer files than it reports', async () => {

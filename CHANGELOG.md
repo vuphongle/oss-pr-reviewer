@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added opt-in native Anthropic Messages reviews to the CLI and GitHub Action. Set an explicit model and a dedicated Anthropic key. Errors never switch providers or output modes.
+- Kept the highest severity among duplicate findings and preserved distinct diff sides. Markdown now states when no provider review ran.
 
 ## 0.5.0
 
