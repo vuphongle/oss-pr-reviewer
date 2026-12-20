@@ -6,7 +6,17 @@ Review a GitHub pull request and save an advisory Markdown or JSON report. The C
 
 The [GitHub release](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.5.0) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Live verification used a compatible gateway. The native OpenAI adapter was tested with fixtures only in this release cycle. Native Anthropic Messages is **experimental** and has not been verified against the live API.
 
-Use Node.js 20 or newer. From a clean directory on macOS or Linux with GitHub CLI installed, download the archive and verify it before installing.
+With Node.js 20 or newer, install the [npm package](https://www.npmjs.com/package/oss-pr-reviewer/v/0.5.0) in a clean directory.
+
+```bash
+npm install --save-exact oss-pr-reviewer@0.5.0
+./node_modules/.bin/oss-pr-reviewer --version
+./node_modules/.bin/oss-pr-reviewer review --help
+```
+
+### Verify the GitHub archive
+
+For an installation with an explicit checksum check, use a separate clean directory on macOS or Linux with GitHub CLI installed.
 
 ```bash
 gh release download v0.5.0 --repo vuphongle/oss-pr-reviewer --pattern '*.tgz' --pattern SHA256SUMS
