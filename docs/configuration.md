@@ -50,7 +50,7 @@ Defaults therefore allow `min(60,000 - 8,000 - 12,000, 120,000 - 2,000 - 20,000 
 
 `ignore.paths` accepts nonempty glob patterns compiled with picomatch. For a rename, either the old or the current path can exclude the entire patch. A missing policy (HTTP 404) uses defaults. A policy that cannot be read or decoded stops the review. Matching files are excluded **before** unsupported-file normalization and batching, and appear in skipped-file reporting. Generated files are not automatically ignored: configure paths explicitly.
 
-Invalid YAML, unsupported versions, unknown top-level keys, and invalid values fail validation. Use only the supported settings above and check nested key spelling. Rules are untrusted review guidance, not system instructions, and cannot execute code or grant access to secrets.
+Invalid YAML, unsupported versions, unknown keys at any level, and invalid values fail validation. When upgrading a version 1 policy, remove unrecognized nested keys and check rule limits before running reviews. Rules are untrusted review guidance, not system instructions, and cannot execute code or grant access to secrets.
 
 ## Provider settings
 
@@ -82,6 +82,8 @@ node dist/cli/index.js review --repo owner/repository --pr 123 \
 Compatible endpoints must accept system and user messages, the selected output-token field, and return a non-streaming response with `choices[0].finish_reason: "stop"` and JSON text in `message.content`. The reviewer sends one model ID unchanged and never switches response modes automatically. Report serialization remains controlled by `--output-format`.
 
 ## Anthropic Messages
+
+**Experimental in 0.5.0.** Automated tests use fixtures. Live Anthropic verification is pending.
 
 Choose `--provider anthropic` and specify `--model`. Use a dedicated `ANTHROPIC_API_KEY`. The adapter posts to `https://api.anthropic.com/v1/messages` with the API key in `x-api-key` and `anthropic-version: 2026-10-21`. It rejects gateway options and ignores SDK endpoint overrides. See the [Messages API](https://platform.claude.com/docs/en/api/messages/create).
 

@@ -21,13 +21,13 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@8839bf05fa985e96cc322e908564d2063ddeb5a9
+      - uses: vuphongle/oss-pr-reviewer@e6b5233ae4520cbd4bbe5d1835d73d2b8ff278b5
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-The examples pin a reviewed commit that checks repository exclusions against both paths of a rename. It includes the Luna default, OpenAI-compatible support and the unreleased Anthropic adapter. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
+The examples pin a reviewed commit with incremental summaries and OpenAI-compatible support. Existing workflows keep the `github-token`, `openai-api-key`, `model`, `min-severity` and `post-comment` inputs. The `comment-action`, `comment-id` and `comment-url` outputs remain available. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
 
 The examples use a per-repository, per-pull-request concurrency group with `cancel-in-progress: true`, so a newer push cancels an older queued or running review where GitHub can cancel it. The publisher also re-reads the current PR head immediately before creating or updating a comment and skips publication when the reviewed head SHA is stale. This is best-effort protection: GitHub's comment-create API has no compare-and-swap or idempotency key, so already-running concurrent creations cannot receive a strict duplicate guarantee.
 
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@8839bf05fa985e96cc322e908564d2063ddeb5a9
+  - uses: vuphongle/oss-pr-reviewer@e6b5233ae4520cbd4bbe5d1835d73d2b8ff278b5
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -112,7 +112,7 @@ Use trusted workflow configuration for the URL and model. The Action does not in
 
 ### Anthropic example
 
-Use the pinned revision above. Set `REVIEW_MODEL` to an accessible model ID and replace the review step's `with` block with
+**Experimental in 0.5.0.** Live Anthropic verification is pending. Use the pinned revision above. Set `REVIEW_MODEL` to an accessible model ID and replace the review step's `with` block with
 
 ```yaml
 with:
@@ -132,7 +132,7 @@ permissions:
   pull-requests: read
 ```
 
-Store `OPENAI_API_KEY` as a repository or organization secret. The Action redacts known credential values from errors, but reports can contain untrusted code-derived text; inspect them before sharing. Summary-only mode does not request write permissions; comment mode requires only `pull-requests: write` in addition to `contents: read`.
+Store the chosen provider key as a repository or organization secret. Pass only that key to the Action. The Action redacts known credential values from errors, but reports can contain untrusted code-derived text; inspect them before sharing. Summary-only mode does not request write permissions; comment mode requires only `pull-requests: write` in addition to `contents: read`.
 
 The Action does not use `pull_request_target`. It runs the trusted Action checkout and does not check out or execute the reviewed contributor branch.
 
