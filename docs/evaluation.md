@@ -2,6 +2,8 @@
 
 Unit tests establish deterministic parsing, batching, filtering, and output behavior. They do **not** establish model accuracy, security coverage, or production latency/cost. This offline scorer compares **supplied saved JSON reports** with supplied labels; it never calls GitHub/OpenAI or generates predictions.
 
+See the [historical PR quality set](../examples/evaluation/history/README.md) for independently verified labels, exact input reconstruction and the held-out protocol.
+
 ## Run the synthetic starter
 
 From the checkout, with Node.js 20+:
