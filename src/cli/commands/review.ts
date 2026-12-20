@@ -30,27 +30,53 @@ export interface ReviewCommandOptions extends ProviderSettings {
   outputFormat?: ReportFormat;
   minSeverity?: Severity;
   maxBatches?: number;
-  github?: Pick<GithubClient, 'getPullRequest'> & RepositoryFileReader;
+  sinceHead?: string;
+  github?: Pick<GithubClient, 'getPullRequest'> &
+    Partial<Pick<GithubClient, 'comparePaths'>> &
+    RepositoryFileReader;
   provider?: ReviewProvider;
 }
 
 function prepareInput(options: ReviewCommandOptions) {
   const input = resolveInput(options);
+  const sinceHead = options.sinceHead?.toLowerCase();
+  if (sinceHead !== undefined && !/^[a-f0-9]{40}$/.test(sinceHead)) {
+    throw new Error('--since-head requires a full 40-character hexadecimal commit SHA.');
+  }
   const maxBatches = options.maxBatches ?? DEFAULT_MAX_REVIEW_BATCHES;
   validateMaxBatches(maxBatches);
   const config = loadConfig();
   const github = options.github ?? new GithubClient({ token: config.githubToken });
-  return { ...input, maxBatches, config, github };
+  return { ...input, maxBatches, config, github, sinceHead };
 }
 
-async function loadContext({ repository, number, github }: ReturnType<typeof prepareInput>) {
+async function loadContext({
+  repository,
+  number,
+  github,
+  sinceHead,
+}: ReturnType<typeof prepareInput>) {
   const pullRequest = await github.getPullRequest(repository, number);
   const repositoryConfig = await loadRepositoryConfig(github, {
     owner: pullRequest.owner,
     repository: pullRequest.repository,
     ref: pullRequest.baseSha,
   });
-  return { pullRequest, repositoryConfig };
+  if (!sinceHead) return { pullRequest, repositoryConfig };
+  const { files, changedFileCount, headSha } = pullRequest;
+  if (
+    files.length !== changedFileCount ||
+    files.some((file) => file.status === 'renamed' && !file.previousPath)
+  ) {
+    throw new Error('Incremental review requires a complete PR file list including rename paths.');
+  }
+  if (sinceHead === headSha)
+    return { pullRequest, repositoryConfig, scope: { sinceHead, changes: [] } };
+  if (!/^[a-f0-9]{40}$/.test(headSha) || !github.comparePaths) {
+    throw new Error('Cannot compare commits for this PR head.');
+  }
+  const changes = await github.comparePaths(repository, sinceHead, headSha);
+  return { pullRequest, repositoryConfig, scope: { sinceHead, changes } };
 }
 
 export async function executeReview(
@@ -59,8 +85,8 @@ export async function executeReview(
   if (!options.dryRun) return (await executeReviewWithMetadata(options)).report;
 
   const input = prepareInput(options);
-  const { pullRequest, repositoryConfig } = await loadContext(input);
-  const plan = planReview(pullRequest, repositoryConfig, input.maxBatches);
+  const { pullRequest, repositoryConfig, scope } = await loadContext(input);
+  const plan = planReview(pullRequest, repositoryConfig, input.maxBatches, scope);
   const report = renderPreview(pullRequest, plan, input.maxBatches, options.outputFormat);
   await writeReport(options.output, report);
   return report;
@@ -72,13 +98,14 @@ export async function executeReviewWithMetadata(
   const input = prepareInput(options);
   const provider =
     options.provider ?? createReviewProvider(resolveProviderSettings(options), input.config);
-  const { pullRequest, repositoryConfig } = await loadContext(input);
+  const { pullRequest, repositoryConfig, scope } = await loadContext(input);
   const execution = await reviewPullRequest(
     pullRequest,
     provider,
     resolveMinimumSeverity(options.minSeverity, repositoryConfig),
     repositoryConfig,
     input.maxBatches,
+    scope,
   );
   const data: ReviewReportData = { pullRequest, ...execution };
   const report = renderReport(data, options.outputFormat ?? 'markdown');

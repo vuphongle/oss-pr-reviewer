@@ -9,7 +9,7 @@ import type { RepositoryConfig } from '../config/repository.js';
 import { DEFAULT_REPOSITORY_CONFIG, getConfiguredReviewBudget } from '../config/repository.js';
 import { createBatches, DEFAULT_REVIEW_BUDGET } from './batching.js';
 import type { ReviewBatch } from './batching.js';
-import { filterIgnoredFiles } from './ignore.js';
+import { selectReviewFiles, type IncrementalScope } from './ignore.js';
 import { normalizeFiles } from './normalize.js';
 import { deduplicateFindings, filterFindings, severityOrder } from './severity.js';
 import { validateFindings } from './validate.js';
@@ -40,13 +40,14 @@ export function planReview(
   pullRequest: PullRequest,
   repositoryConfig: RepositoryConfig = DEFAULT_REPOSITORY_CONFIG,
   maxBatches = DEFAULT_MAX_REVIEW_BATCHES,
+  scope?: IncrementalScope,
 ) {
   validateMaxBatches(maxBatches);
   const truncatedFileCount = Math.max(0, pullRequest.changedFileCount - pullRequest.files.length);
   const fileListStatus: ReviewExecution['fileListStatus'] =
     pullRequest.changedFileCount === pullRequest.files.length ? 'complete' : 'incomplete';
-  const ignored = filterIgnoredFiles(pullRequest.files, repositoryConfig.ignore.paths);
-  const normalized = normalizeFiles(ignored.files);
+  const selected = selectReviewFiles(pullRequest.files, repositoryConfig.ignore.paths, scope);
+  const normalized = normalizeFiles(selected.files);
   const reviewBudget = getConfiguredReviewBudget(repositoryConfig, DEFAULT_REVIEW_BUDGET);
   const batched = createBatches(normalized.reviewable, reviewBudget);
   if (batched.batches.length > maxBatches) {
@@ -54,9 +55,12 @@ export function planReview(
       `Review requires ${batched.batches.length} batches, exceeding the ${maxBatches} batch limit. No provider requests were made. Narrow the diff or explicitly raise --max-batches.`,
     );
   }
-  const skippedFiles = [...ignored.skipped, ...normalized.skipped, ...batched.skipped];
+  const skippedFiles = [...selected.skipped, ...normalized.skipped, ...batched.skipped];
 
   return {
+    scopeNotice: scope
+      ? `Partial review of current PR patches for files changed since ${scope.sinceHead}.`
+      : undefined,
     batches: batched.batches,
     reviewBudget,
     coverage: {
@@ -65,7 +69,7 @@ export function planReview(
       changedFileCount: pullRequest.changedFileCount,
       fileListStatus,
       truncatedFileCount,
-      ignoredFileCount: ignored.skipped.length,
+      ignoredFileCount: selected.ignoredFileCount,
       batchCount: batched.batches.length,
     },
   };
@@ -77,12 +81,21 @@ export async function reviewPullRequest(
   minimumSeverity: Severity = 'low',
   repositoryConfig: RepositoryConfig = DEFAULT_REPOSITORY_CONFIG,
   maxBatches = DEFAULT_MAX_REVIEW_BATCHES,
+  scope?: IncrementalScope,
 ): Promise<ReviewExecution> {
-  const { batches, reviewBudget, coverage } = planReview(pullRequest, repositoryConfig, maxBatches);
+  const { batches, reviewBudget, coverage, scopeNotice } = planReview(
+    pullRequest,
+    repositoryConfig,
+    maxBatches,
+    scope,
+  );
+  const prefix = scopeNotice ? scopeNotice + '\n\n' : '';
   if (batches.length === 0) {
     return {
       result: {
-        summary: 'No reviewable text patches were available in this pull request.',
+        summary: scopeNotice
+          ? prefix + 'No reviewable text patches in this selection.'
+          : 'No reviewable text patches were available in this pull request.',
         riskLevel: 'unknown',
         findings: [],
       },
@@ -119,7 +132,7 @@ export async function reviewPullRequest(
     .join(' ');
 
   return {
-    result: { summary, riskLevel, findings },
+    result: { summary: prefix + summary, riskLevel, findings },
     ...coverage,
     rejectedFindings,
   };

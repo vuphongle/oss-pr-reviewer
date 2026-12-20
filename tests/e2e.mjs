@@ -59,6 +59,8 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const root = 'http://127.0.0.1:' + server.address().port;
+  const baseline = 'a'.repeat(40);
+  const current = 'b'.repeat(40);
   const preload = join(dir, 'mock-github.mjs');
   await writeFile(
     preload,
@@ -69,7 +71,11 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       if(String(url)==='https://api.anthropic.com/v1/messages') return fetch('${root}/anthropic/messages',init);
       if(origin==='${root}') return fetch(url,init);
       if(origin!=='https://api.github.com') throw Error('Unexpected network request');
-      if(pathname.endsWith('/pulls/1')) return Response.json({base:{sha:'base'},head:{sha:'head'},changed_files:1,title:'Example'});
+      if(pathname.endsWith('/compare/${baseline}...${current}')) return Response.json({
+        status:'ahead',ahead_by:1,behind_by:0,base_commit:{sha:'${baseline}'},merge_base_commit:{sha:'${baseline}'},
+        commits:[{sha:'${current}'}],files:[{filename:'other.js',status:'modified'}]
+      });
+      if(pathname.endsWith('/pulls/1')) return Response.json({base:{sha:'base'},head:{sha:'${current}'},changed_files:1,title:'Example'});
       if(pathname.endsWith('/pulls/1/files')) return Response.json([{filename:'a.js',status:'added',additions:1,deletions:0,patch:'@@ -0,0 +1 @@\\n+syntheticPatch()'}]);
       if(pathname.endsWith('/contents/.oss-pr-reviewer.yml')) return Response.json({}, {status:404});
       throw Error('Unexpected GitHub request');
@@ -89,8 +95,14 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
   assert.equal(preview.stdout, '');
   const plan = JSON.parse(await readFile(output, 'utf8'));
   assert.equal(plan.dryRun, true);
-  assert.equal(plan.headSha, 'head');
+  assert.equal(plan.headSha, current);
   assert.deepEqual(plan.batches, [['a.js']]);
+  const partial = await cli(['--dry-run', '--since-head', baseline], {});
+  assert.match(partial.stdout, /Partial review/);
+  assert.match(partial.stdout, /Selected files: 0 of 1/);
+  assert.match(partial.stdout, /outside incremental comparison/);
+  const same = await cli(['--since-head', current], { OPENAI_API_KEY: 'legacy-key' });
+  assert.match(same.stdout, /Partial review/);
   assert.equal(requests.length, 0);
   const legacy = await cli([], { OPENAI_API_KEY: 'legacy-key' });
   assert.match(legacy.stdout, /Local E2E result/);
@@ -131,7 +143,7 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       pull_request: {
         number: 1,
         html_url: 'https://github.com/demo/test/pull/1',
-        head: { sha: 'head' },
+        head: { sha: current },
       },
     }),
   );

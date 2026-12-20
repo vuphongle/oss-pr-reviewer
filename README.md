@@ -36,6 +36,21 @@ node dist/cli/index.js review --repo owner/repository --pr 123 --dry-run --outpu
 
 A preview does not validate provider access or reserve the head commit. A later review reads GitHub again.
 
+### Review files changed since a previous review
+
+Use the full 40-character head SHA from your last review of this PR. The CLI stores no review history.
+
+```bash
+node dist/cli/index.js review --repo owner/repository --pr 123 --since-head "$PREVIOUS_HEAD" --dry-run
+node dist/cli/index.js review --repo owner/repository --pr 123 --since-head "$PREVIOUS_HEAD"
+```
+
+The CLI checks the baseline is an ancestor of the captured head. It selects current PR files whose paths occur in the [GitHub comparison](https://docs.github.com/en/rest/commits/commits#compare-two-commits), including rename paths. Exclusions apply on both sides of each rename. Each selected file uses its **full current PR patch**, subject to normal budgets. An unchanged head triggers no model requests.
+
+The preview and report summary label this partial scope. Counts refer to the whole PR file list. Regular JSON reports still contain the original PR data, including skipped patches. GitHub can confirm ancestry but cannot confirm that you reviewed a commit. Run a full review after base or policy changes, or when cross-file effects matter.
+
+The CLI stops on unverifiable ancestry, incomplete PR lists or missing comparison data. It also stops at 300 comparison files because GitHub may have truncated the list. To request a full review explicitly, omit `--since-head`.
+
 ### OpenAI-compatible gateway
 
 Set `OSS_PR_REVIEWER_API_KEY` to the gateway's dedicated secret. Supply the API root and model explicitly.
