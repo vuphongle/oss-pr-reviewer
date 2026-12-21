@@ -8,6 +8,10 @@ export interface ProviderSettings {
   responseFormat?: string;
   tokenParameter?: string;
   temperature?: string;
+  maxCompletionTokens?: string;
+  timeoutMs?: string;
+  maxRetries?: string;
+  metrics?: boolean;
 }
 
 export function resolveProviderSettings(
@@ -23,6 +27,10 @@ export function resolveProviderSettings(
     return options;
   }
   return {
+    maxCompletionTokens: options.maxCompletionTokens ?? env.OSS_PR_REVIEWER_MAX_COMPLETION_TOKENS,
+    timeoutMs: options.timeoutMs ?? env.OSS_PR_REVIEWER_TIMEOUT_MS,
+    maxRetries: options.maxRetries ?? env.OSS_PR_REVIEWER_MAX_RETRIES,
+    metrics: options.metrics,
     providerName: options.providerName ?? env.OSS_PR_REVIEWER_PROVIDER,
     model: options.model ?? env.OSS_PR_REVIEWER_MODEL,
     baseUrl: options.baseUrl ?? env.OSS_PR_REVIEWER_BASE_URL,

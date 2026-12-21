@@ -33,6 +33,10 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       res.end(JSON.stringify({ error: { message: 'do-not-echo upstream-secret' } }));
       return;
     }
+    if (req.url.startsWith('/partial/') && body.includes('second.js')) {
+      res.end(JSON.stringify({ choices: [{ finish_reason: 'length' }] }));
+      return;
+    }
     const result = { summary: 'Local E2E result', riskLevel: 'unknown', findings: [] };
     if (req.url === '/anthropic/messages') {
       assert.equal(req.headers['x-api-key'], 'native-only');
@@ -48,6 +52,13 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     }
     res.end(
       JSON.stringify({
+        usage: {
+          prompt_tokens: 30,
+          completion_tokens: 10,
+          prompt_tokens_details: { cached_tokens: 3, cache_write_tokens: 4 },
+          completion_tokens_details: { reasoning_tokens: 8 },
+          private: 'secret-text',
+        },
         choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(result) } }],
       }),
     );
@@ -75,6 +86,9 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
         status:'ahead',ahead_by:1,behind_by:0,base_commit:{sha:'${baseline}'},merge_base_commit:{sha:'${baseline}'},
         commits:[{sha:'${current}'}],files:[{filename:'other.js',status:'modified'}]
       });
+      if(pathname.endsWith('/pulls/2')) return Response.json({base:{sha:'base'},head:{sha:'${current}'},changed_files:2,title:'Batches'});
+      if(pathname.endsWith('/pulls/2/files')) return Response.json(['first.js','second.js'].map(filename=>({filename,status:'added',additions:1,deletions:0,patch:'@@ -0,0 +1 @@\\n+syntheticPatch()'})));
+      if(pathname.endsWith('/contents/.oss-pr-reviewer.yml') && process.env.POLICY) { const policy=Buffer.from('version: 1\\ncontext:\\n  maxFilesPerBatch: 1'); return Response.json({type:'file',encoding:'base64',size:policy.length,content:policy.toString('base64')}); }
       if(pathname.endsWith('/pulls/1')) return Response.json({base:{sha:'base'},head:{sha:'${current}'},changed_files:1,title:'Example'});
       if(pathname.endsWith('/pulls/1/files')) return Response.json([{filename:'a.js',status:'added',additions:1,deletions:0,patch:'@@ -0,0 +1 @@\\n+syntheticPatch()'}]);
       if(pathname.endsWith('/contents/.oss-pr-reviewer.yml')) return Response.json({}, {status:404});
@@ -137,7 +151,36 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     OSS_PR_REVIEWER_MODEL: 'custom',
     OSS_PR_REVIEWER_API_KEY: 'gateway-key',
   };
-  const gateway = await cli([], { ...settings, OPENAI_API_KEY: 'unused' });
+  const gateway = await cli(
+    [
+      '--metrics',
+      '--max-completion-tokens',
+      '8192',
+      '--timeout-ms',
+      '8000',
+      '--max-retries',
+      '0',
+      '--response-format',
+      'json-schema',
+    ],
+    { ...settings, OSS_PR_REVIEWER_MAX_COMPLETION_TOKENS: '512', OPENAI_API_KEY: 'unused' },
+  );
+  const metric = JSON.parse(gateway.stderr);
+  assert.equal(metric.batchNumber, 1);
+  assert.equal(metric.attempts, 1);
+  assert.deepEqual(metric.usage, {
+    inputTokens: 30,
+    outputTokens: 10,
+    cachedInputTokens: 3,
+    cacheWriteTokens: 4,
+    reasoningTokens: 8,
+  });
+  assert.doesNotMatch(gateway.stderr, /syntheticPatch|secret-text|gateway-key|Local E2E/);
+  assert.equal(requests[2].body.max_tokens, 8192);
+  const format = requests[2].body.response_format;
+  assert.equal(format.type, 'json_schema');
+  assert.equal(format.json_schema.strict, true);
+  assert.equal(format.json_schema.schema.properties.findings.items.additionalProperties, false);
   assert.equal(gateway.stdout, legacy.stdout);
   const action = parse(await readFile('action.yml', 'utf8'));
   const event = join(dir, 'event.json');
@@ -165,6 +208,13 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       'base-url': root + '/gateway',
       model: 'custom',
       'token-parameter': 'max_completion_tokens',
+      'max-completion-tokens': '6144',
+      'timeout-ms': '8000',
+      'max-retries': '0',
+      'response-format': 'json-schema',
+      metrics: 'true',
+      'allow-partial': 'true',
+      'batch-context': 'true',
     },
     anthropic: { provider: 'anthropic', 'anthropic-api-key': 'native-only', model: 'test-native' },
   })) {
@@ -181,7 +231,9 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       const input = expr.match(/inputs\.([\w-]+)/)?.[1];
       if (input) env[key] = inputs[input] ?? action.inputs[input].default ?? '';
     }
-    await run('action/main.js', [], env);
+    const { stderr } = await run('action/main.js', [], env);
+    if (mode === 'gateway') assert.equal(JSON.parse(stderr).model, 'custom');
+    else assert.equal(stderr, '');
     const summary = await readFile(env.GITHUB_STEP_SUMMARY, 'utf8');
     if (mode === 'incremental') {
       assert.match(summary, /Partial review/);
@@ -197,12 +249,18 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     ANTHROPIC_API_KEY: 'native-only',
   });
   assert.equal(native.stdout, legacy.stdout);
-  assert.equal(requests[4].body.max_completion_tokens, 4096);
+  assert.equal(requests[4].body.max_completion_tokens, 6144);
+  assert.deepEqual(requests[4].body.response_format, format);
   assert.equal(requests[0].body.model, requests[3].body.model);
   await assert.rejects(
-    cli([], { ...settings, OSS_PR_REVIEWER_BASE_URL: root + '/fail', OPENAI_API_KEY: 'unused' }),
+    cli(['--metrics'], {
+      ...settings,
+      OSS_PR_REVIEWER_BASE_URL: root + '/fail',
+      OPENAI_API_KEY: 'unused',
+    }),
     (error) => {
       assert.match(error.stderr, /authentication failed/);
+      assert.equal(JSON.parse(error.stderr.split('\n')[0]).errorCode, 'authentication');
       assert.doesNotMatch(error.stderr, /upstream-secret|gateway-key|unused/);
       return true;
     },
@@ -220,6 +278,31 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       ['/fail/chat/completions', 'Bearer gateway-key'],
     ],
   );
+  const partialEnv = { ...settings, OSS_PR_REVIEWER_BASE_URL: root + '/partial', POLICY: '1' };
+  const args = [
+    'review',
+    '--repo',
+    'demo/test',
+    '--pr',
+    '2',
+    '--output-format',
+    'json',
+    '--metrics',
+  ];
+  await assert.rejects(run('cli/index.js', args, partialEnv), /output token limit/);
+  const kept = await run('cli/index.js', [...args, '--allow-partial'], partialEnv);
+  const report = JSON.parse(kept.stdout);
+  assert.match(report.result.summary, /Incomplete review/);
+  assert.equal(report.reviewedFileCount, 1);
+  assert.deepEqual(report.skippedFiles, [
+    { path: 'second.js', reason: 'batch 2 failed (output_truncated)' },
+  ]);
+  const metrics = kept.stderr
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  assert.equal(metrics.length, 2);
+  assert.equal(metrics.find((m) => m.batchNumber === 2).errorCode, 'output_truncated');
   for (const request of requests)
     assert.match(request.body.messages.at(-1).content, /syntheticPatch/);
 });

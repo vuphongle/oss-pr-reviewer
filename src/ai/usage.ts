@@ -14,6 +14,7 @@ export interface ProviderExecutionMetadata {
   model: string;
   durationMs: number;
   attempts: number;
+  batchNumber?: number;
   usage?: ProviderUsage;
   errorCode?: ProviderErrorCode;
 }
@@ -26,6 +27,8 @@ export function completionUsage(response: unknown): ProviderUsage | undefined {
     outputTokens: data.completion_tokens,
     totalTokens: data.total_tokens,
     cachedInputTokens: (data.prompt_tokens_details as { cached_tokens?: unknown })?.cached_tokens,
+    cacheWriteTokens: (data.prompt_tokens_details as { cache_write_tokens?: unknown })
+      ?.cache_write_tokens,
     reasoningTokens: (data.completion_tokens_details as { reasoning_tokens?: unknown })
       ?.reasoning_tokens,
   });

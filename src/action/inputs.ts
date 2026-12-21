@@ -14,6 +14,8 @@ export interface ActionInputs extends ProviderSettings {
   minSeverity?: Severity;
   sinceHead?: string;
   postComment: boolean;
+  batchContext?: boolean;
+  allowPartial?: boolean;
 }
 
 export interface ActionEnvironment {
@@ -27,6 +29,12 @@ export interface ActionEnvironment {
   ACTION_RESPONSE_FORMAT?: string;
   ACTION_TOKEN_PARAMETER?: string;
   ACTION_TEMPERATURE?: string;
+  ACTION_MAX_COMPLETION_TOKENS?: string;
+  ACTION_TIMEOUT_MS?: string;
+  ACTION_MAX_RETRIES?: string;
+  ACTION_METRICS?: string;
+  ACTION_BATCH_CONTEXT?: string;
+  ACTION_ALLOW_PARTIAL?: string;
   ACTION_MODEL?: string;
   ACTION_REVIEW_SCOPE?: string;
   ACTION_SINCE_HEAD?: string;
@@ -42,6 +50,14 @@ export function actionCredentials(environment: ActionEnvironment) {
   };
 }
 
+function flag(name: string, raw?: string) {
+  const value = raw?.trim();
+  if (!value) return;
+  if (value !== 'true' && value !== 'false')
+    throw new Error(`Invalid ${name} value. Use 'true' or 'false'.`);
+  return value === 'true';
+}
+
 export function parseActionInputs(environment: ActionEnvironment): ActionInputs {
   const githubToken = environment.GITHUB_TOKEN?.trim();
   if (!githubToken) throw new Error('GITHUB_TOKEN is required for the GitHub Action.');
@@ -53,10 +69,10 @@ export function parseActionInputs(environment: ActionEnvironment): ActionInputs 
       `Unsupported Action severity '${rawSeverity}'. Choose low, medium, high, or critical.`,
     );
   }
-  const rawPostComment = environment.ACTION_POST_COMMENT?.trim() || 'false';
-  if (rawPostComment !== 'true' && rawPostComment !== 'false') {
-    throw new Error("Invalid post-comment value. Use 'true' or 'false'.");
-  }
+  const postComment = flag('post-comment', environment.ACTION_POST_COMMENT) ?? false;
+  const allowPartial = flag('allow-partial', environment.ACTION_ALLOW_PARTIAL);
+  if (postComment && allowPartial)
+    throw new Error('Partial results are summary-only. Disable post-comment.');
 
   const scope = environment.ACTION_REVIEW_SCOPE?.trim() ?? 'full';
   const sinceHead = environment.ACTION_SINCE_HEAD?.trim() || undefined;
@@ -67,7 +83,7 @@ export function parseActionInputs(environment: ActionEnvironment): ActionInputs 
     if (!sinceHead || !/^[a-f0-9]{40}$/i.test(sinceHead)) {
       throw new Error('Incremental review requires a 40-character hexadecimal since-head SHA.');
     }
-    if (rawPostComment === 'true') {
+    if (postComment) {
       throw new Error('Incremental review is summary-only. Disable post-comment.');
     }
   } else if (sinceHead) {
@@ -86,7 +102,13 @@ export function parseActionInputs(environment: ActionEnvironment): ActionInputs 
     temperature: environment.ACTION_TEMPERATURE?.trim() || undefined,
     model,
     minSeverity: rawSeverity as Severity | undefined,
-    postComment: rawPostComment === 'true',
+    postComment,
+    allowPartial,
+    batchContext: flag('batch-context', environment.ACTION_BATCH_CONTEXT),
+    metrics: flag('metrics', environment.ACTION_METRICS),
+    maxCompletionTokens: environment.ACTION_MAX_COMPLETION_TOKENS?.trim() || undefined,
+    timeoutMs: environment.ACTION_TIMEOUT_MS?.trim() || undefined,
+    maxRetries: environment.ACTION_MAX_RETRIES?.trim() || undefined,
   };
 }
 
@@ -95,25 +117,28 @@ export function buildActionReviewOptions(
   inputs: ActionInputs,
 ): ReviewCommandOptions {
   const {
+    sinceHead,
+    allowPartial,
+    batchContext,
+    minSeverity,
+    githubToken,
     apiKey,
     openaiApiKey,
     anthropicApiKey,
-    providerName,
-    model,
-    baseUrl,
-    authMode,
-    responseFormat,
-    tokenParameter,
-    temperature,
+    ...settings
   } = inputs;
   return {
     url: event.url,
-    ...(inputs.sinceHead && { sinceHead: inputs.sinceHead, expectedHeadSha: event.headSha }),
-    provider: createReviewProvider(
-      { providerName, model, baseUrl, authMode, responseFormat, tokenParameter, temperature },
-      { apiKey, openaiApiKey, anthropicApiKey },
-    ),
-    minSeverity: inputs.minSeverity,
+    ...(sinceHead && { sinceHead, expectedHeadSha: event.headSha }),
+    allowPartial,
+    batchContext,
+    minSeverity,
+    provider: createReviewProvider(settings, {
+      githubToken,
+      apiKey,
+      openaiApiKey,
+      anthropicApiKey,
+    }),
   };
 }
 

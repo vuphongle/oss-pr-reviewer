@@ -11,6 +11,7 @@ import { renderMarkdown } from '../../report/markdown.js';
 import { renderPreview } from '../../report/preview.js';
 import { renderJson } from '../../report/json.js';
 import {
+  type BatchOptions,
   DEFAULT_MAX_REVIEW_BATCHES,
   planReview,
   reviewPullRequest,
@@ -22,7 +23,7 @@ import { getConfiguredMinimumSeverity, loadRepositoryConfig } from '../../config
 
 export type ReportFormat = 'markdown' | 'json';
 
-export interface ReviewCommandOptions extends ProviderSettings {
+export interface ReviewCommandOptions extends ProviderSettings, BatchOptions {
   repo?: string;
   pr?: string;
   url?: string;
@@ -120,6 +121,7 @@ export async function executeReviewWithMetadata(
     repositoryConfig,
     input.maxBatches,
     scope,
+    { batchContext: options.batchContext, allowPartial: options.allowPartial },
   );
   const data: ReviewReportData = { pullRequest, ...execution };
   const report = renderReport(data, options.outputFormat ?? 'markdown');

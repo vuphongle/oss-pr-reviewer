@@ -2,6 +2,9 @@ import type { ReviewFinding, ReviewReportData, Severity } from '../types.js';
 
 export function renderMarkdown(data: ReviewReportData): string {
   const { pullRequest, result, skippedFiles } = data;
+  const batchWarning = data.failedBatchCount
+    ? `\n> [!WARNING]\n> Incomplete review. ${data.failedBatchCount} of ${data.batchCount} batches failed. See Skipped Files.\n`
+    : '';
   const counts = countFindings(result.findings);
   const findings = renderFindings(data);
   const skipped =
@@ -24,7 +27,7 @@ export function renderMarkdown(data: ReviewReportData): string {
     : '';
 
   return `# PR Review Report
-${locationWarning}
+${batchWarning}${locationWarning}
 ## Pull Request
 
 - Repository: ${pullRequest.owner}/${pullRequest.repository}
@@ -68,6 +71,8 @@ ${rejectionNotice}
 
 function renderFindings(data: ReviewReportData): string {
   if (data.result.findings.length) return data.result.findings.map(renderFinding).join('\n\n');
+  if (data.failedBatchCount)
+    return 'No retained findings in the successful batches. Failed batches still need review.';
   if (data.batchCount === 0) return 'No provider review ran because no patches were reviewable.';
   if (data.rejectedFindings?.length)
     return 'No findings with supported locations remain. Provider findings were rejected; maintainer review is required.';

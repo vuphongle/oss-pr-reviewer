@@ -15,10 +15,10 @@ const MAX_RETRY_DELAY_MS = 60_000;
 
 export function requestOptions(options: ReviewRequestOptions) {
   return {
-    maxRetries: integerOption('maxRetries', options.maxRetries ?? 2, 0),
-    timeoutMs: integerOption('timeoutMs', options.timeoutMs ?? 60_000, 1),
+    maxRetries: integerOption('max-retries', options.maxRetries ?? 2, 0, 10),
+    timeoutMs: integerOption('timeout-ms', options.timeoutMs ?? 60_000, 1, 2147483647),
     maxCompletionTokens: integerOption(
-      'maxCompletionTokens',
+      'max-completion-tokens',
       options.maxCompletionTokens ?? 4096,
       1,
     ),
@@ -35,9 +35,11 @@ export async function executeChat<T>(
   normalize: (error: unknown) => ProviderError,
   parse: (response: T) => ReviewResult,
   readUsage: (response: T) => ProviderUsage | undefined = completionUsage,
+  batchNumber?: number,
 ) {
   const started = Date.now();
   const metadata: ProviderExecutionMetadata = { provider, model, attempts: 0, durationMs: 0 };
+  if (batchNumber !== undefined) metadata.batchNumber = batchNumber;
   try {
     const response = await retry(
       options.maxRetries,
@@ -110,9 +112,14 @@ function retryAfterMs(headers?: globalThis.Headers): number | undefined {
   return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
-function integerOption(name: string, value: number, minimum: number): number {
-  if (!Number.isSafeInteger(value) || value < minimum) {
-    throw new Error(`${name} must be an integer of at least ${minimum}.`);
+function integerOption(
+  name: string,
+  value: number,
+  minimum: number,
+  maximum = Number.MAX_SAFE_INTEGER,
+): number {
+  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
+    throw new Error(`${name} must be an integer between ${minimum} and ${maximum}.`);
   }
   return value;
 }

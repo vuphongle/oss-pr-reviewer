@@ -37,16 +37,24 @@ program
   .option('--auth-mode <mode>', 'compatible authentication (bearer, none)')
   .option(
     '--response-format <mode>',
-    'model output (compatible: json-object or prompt, Anthropic: json-schema or prompt)',
+    'model output (compatible: json-object, json-schema or prompt, Anthropic: json-schema or prompt)',
   )
   .option('--token-parameter <name>', 'compatible output cap (max_tokens, max_completion_tokens)')
   .option('--temperature <value>', 'compatible temperature (omit, 0)')
+  .option('--max-completion-tokens <number>', 'output token cap per batch (default: 4096)')
+  .option('--timeout-ms <number>', 'timeout per provider attempt in milliseconds (default: 60000)')
+  .option('--max-retries <number>', 'temporary failure retries per batch, 0 to 10 (default: 2)')
+  .option('--metrics', 'write provider execution metrics as JSON lines to stderr')
+  .option('--batch-context', 'list eligible paths in other batches within the prompt budget')
+  .option('--allow-partial', 'keep successful batches after recoverable provider failures')
   .option('--max-batches <number>', 'maximum total AI review batches (default: 20)', Number)
   .option('--min-severity <severity>', 'minimum finding severity (low, medium, high, critical)')
   .action(
     async (
       options: ProviderSettings & {
         dryRun?: boolean;
+        batchContext?: boolean;
+        allowPartial?: boolean;
         sinceHead?: string;
         repo?: string;
         pr?: string;

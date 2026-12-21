@@ -84,5 +84,6 @@ export interface ReviewReportData {
   truncatedFileCount: number;
   ignoredFileCount: number;
   batchCount: number;
+  failedBatchCount?: number;
   rejectedFindings?: RejectedFinding[];
 }

@@ -14,6 +14,7 @@ export function chatMessages(input: ReviewInput) {
         input.batch,
         input.reviewRules,
         input.reviewBudget,
+        input.otherPaths,
       ),
     },
   ];
@@ -41,7 +42,7 @@ export function parseCompletion(value: unknown, requireStop = true) {
   if (choice.finish_reason === 'length') {
     throw new ProviderError(
       'output_truncated',
-      'AI review response exceeded the output token limit. Reduce the batch size or raise maxCompletionTokens.',
+      'AI review response exceeded the output token limit. Reduce the batch size or raise --max-completion-tokens.',
     );
   }
   if (choice.message?.refusal || choice.finish_reason === 'content_filter') {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- Set output tokens, timeout and retries for each provider from the CLI, environment or GitHub Action. The defaults remain 4,096 tokens, 60 seconds per attempt and two retries.
+- Request strict JSON Schema from a compatible gateway with `--response-format json-schema`. The reviewer still validates every response locally.
+- Use `--metrics` for per-batch timings, attempts, error codes and reported token usage on stderr. Suppress Octokit's raw request logs, including expected 404s for missing policy files.
+- Use `--batch-context` to include a bounded list of eligible paths in other batches. Findings still need evidence from their own batch.
+- Use `--allow-partial` to keep completed batches after recoverable failures. Reports mark incomplete coverage and list skipped files. The Action restricts this mode to summaries. Existing JSON report keys and fail-fast defaults are preserved.
+- Added [public PR comparisons and reproducible regression probes](examples/evaluation/reliability/README.md). Live checks used an OpenAI-compatible gateway. Direct OpenAI and experimental Anthropic coverage used fixtures.
+
 ## 0.5.0
 
 [Released on GitHub](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.5.0) and [npm](https://www.npmjs.com/package/oss-pr-reviewer/v/0.5.0) on 2026-12-20 UTC from `897d136`. Live CLI verification used the OpenAI-compatible adapter. Native OpenAI and experimental Anthropic were tested with fixtures during this milestone.

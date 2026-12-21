@@ -27,13 +27,31 @@ inputs:
     description: Compatible endpoint authentication (bearer or none).
     required: false
   response-format:
-    description: Model response mode (json-object for compatible, json-schema for Anthropic, or prompt for either).
+    description: Model response mode (json-object for compatible, json-schema for either, or prompt for either).
     required: false
   token-parameter:
     description: Compatible output cap field (max_tokens or max_completion_tokens).
     required: false
   temperature:
     description: Compatible temperature (omit or 0).
+    required: false
+  max-completion-tokens:
+    description: Output token cap per batch (default 4096).
+    required: false
+  timeout-ms:
+    description: Timeout per provider attempt in milliseconds (default 60000).
+    required: false
+  max-retries:
+    description: Temporary failure retries per batch (0 to 10, default 2).
+    required: false
+  metrics:
+    description: Write per-batch JSON metrics to stderr (true or false).
+    required: false
+  batch-context:
+    description: Include a bounded list of other eligible paths (true or false).
+    required: false
+  allow-partial:
+    description: Keep successful batches after recoverable failures (true or false, summary only).
     required: false
   review-scope:
     description: Review all eligible files (full) or selected files since a reviewed head (incremental, summary only).
@@ -86,6 +104,12 @@ runs:
         ACTION_TOKEN_PARAMETER: ${{ inputs.token-parameter }}
         ACTION_TEMPERATURE: ${{ inputs.temperature }}
         ACTION_MODEL: ${{ inputs.model }}
+        ACTION_MAX_COMPLETION_TOKENS: ${{ inputs.max-completion-tokens }}
+        ACTION_TIMEOUT_MS: ${{ inputs.timeout-ms }}
+        ACTION_MAX_RETRIES: ${{ inputs.max-retries }}
+        ACTION_METRICS: ${{ inputs.metrics }}
+        ACTION_BATCH_CONTEXT: ${{ inputs.batch-context }}
+        ACTION_ALLOW_PARTIAL: ${{ inputs.allow-partial }}
         ACTION_REVIEW_SCOPE: ${{ inputs.review-scope }}
         ACTION_SINCE_HEAD: ${{ inputs.since-head }}
         ACTION_MIN_SEVERITY: ${{ inputs.min-severity }}

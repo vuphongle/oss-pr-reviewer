@@ -30,7 +30,13 @@ export class GithubClient implements RepositoryFileReader, ReviewCommentClient {
 
   constructor(options: GithubClientOptions = {}) {
     this.octokit =
-      options.octokit ?? new Octokit(options.token ? { auth: options.token } : undefined);
+      options.octokit ??
+      new Octokit({
+        auth: options.token,
+        // Octokit logs even expected 404s for missing policy files. Keep stderr
+        // for the application's sanitized diagnostics and opt-in metrics.
+        log: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
+      });
     this.maxRetries = options.retry?.maxRetries ?? DEFAULT_MAX_RETRIES;
     this.backoffMs = options.retry?.backoffMs ?? exponentialBackoff;
   }

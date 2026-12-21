@@ -1,3 +1,5 @@
+import process from 'node:process';
+import type { ReviewRequestOptions } from './runtime.js';
 import type { AppConfig } from '../config/index.js';
 import { ProviderError } from './errors.js';
 import type { ProviderSettings } from '../config/provider.js';
@@ -10,7 +12,11 @@ export const DEFAULT_PROVIDER = 'openai';
 
 interface Adapter {
   key: keyof Omit<AppConfig, 'githubToken'>;
-  build: (settings: ProviderSettings, key?: string) => ReviewProvider;
+  build: (
+    settings: ProviderSettings,
+    key: string | undefined,
+    options: ReviewRequestOptions,
+  ) => ReviewProvider;
 }
 
 const adapters = new Map<string, Adapter>([
@@ -18,18 +24,21 @@ const adapters = new Map<string, Adapter>([
     'anthropic',
     {
       key: 'anthropicApiKey',
-      build: (settings, key) => new AnthropicReviewProvider(settings, key),
+      build: (settings, key, options) => new AnthropicReviewProvider(settings, key, options),
     },
   ],
   [
     'openai-compatible',
-    { key: 'apiKey', build: (settings, key) => new OpenAiCompatibleReviewProvider(settings, key) },
+    {
+      key: 'apiKey',
+      build: (settings, key, options) => new OpenAiCompatibleReviewProvider(settings, key, options),
+    },
   ],
   [
     DEFAULT_PROVIDER,
     {
       key: 'openaiApiKey',
-      build: (settings, key) => {
+      build: (settings, key, options) => {
         if (
           settings.baseUrl ||
           settings.authMode ||
@@ -51,7 +60,7 @@ const adapters = new Map<string, Adapter>([
         if (settings.model !== undefined && !settings.model.trim()) {
           throw new ProviderError('configuration', 'Model ID must not be blank.');
         }
-        return new OpenAiReviewProvider(key, settings.model);
+        return new OpenAiReviewProvider(key, settings.model, undefined, options);
       },
     },
   ],
@@ -76,5 +85,27 @@ export function createReviewProvider(
   credentials: AppConfig,
 ): ReviewProvider {
   const adapter = getAdapter(settings.providerName);
-  return adapter.build(settings, credentials[adapter.key]);
+  const options: ReviewRequestOptions = {
+    maxCompletionTokens: decimal('max-completion-tokens', settings.maxCompletionTokens),
+    timeoutMs: decimal('timeout-ms', settings.timeoutMs),
+    maxRetries: decimal('max-retries', settings.maxRetries),
+  };
+  if (settings.metrics) {
+    options.onExecution = (metadata) => {
+      const model = Object.values(credentials).some(
+        (secret) => secret && metadata.model.includes(secret),
+      )
+        ? '[REDACTED]'
+        : metadata.model;
+      process.stderr.write(JSON.stringify({ ...metadata, model }) + '\n');
+    };
+  }
+  return adapter.build(settings, credentials[adapter.key], options);
+}
+
+function decimal(name: string, value?: string) {
+  if (value === undefined) return;
+  if (!/^\d+$/.test(value))
+    throw new ProviderError('configuration', `${name} must be a decimal integer.`);
+  return Number(value);
 }
