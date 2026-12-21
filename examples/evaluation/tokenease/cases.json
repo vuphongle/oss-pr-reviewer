@@ -1,0 +1,203 @@
+[
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 27,
+    "title": "fix(review): bound concurrent batch requests",
+    "group": "small",
+    "baseSha": "0ed48ed2fc2cb54ca9e75af99234f94641c00646",
+    "headSha": "b5520276bb3e65aa5cc660aa27aebcea26f1a9f7",
+    "sha256": "9bc4afc29687549386314ef191fcbffda6520c05ee9a2c3b5dfaf4816b496b2b",
+    "changes": 133,
+    "files": 4,
+    "reviewable": 4,
+    "batchDigests": ["0639117ad06815f82442ec11a1bd58285a158486fccb784d34f586a7bc1a89fb"]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 13,
+    "title": "feat: add opt-in GitHub Action comment mode",
+    "group": "small",
+    "baseSha": "200c77698d374619cac9c13936f9609094a2085c",
+    "headSha": "021b23a24f278bae2e81ccc7e5762b63a6631803",
+    "sha256": "16926d6d3960ec3c9fe72c20a9c0a7b3cca4b279dc7b37777e6c15cfda49e45d",
+    "changes": 145,
+    "files": 6,
+    "reviewable": 6,
+    "batchDigests": ["8ae3307ae205b1f850d5d7af75b7e16f288a4867af4c9e2637749f5f5fcd1c0a"]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 30,
+    "title": "fix: skip stale pull request comment publications",
+    "group": "small",
+    "baseSha": "78240df24fd1701354a4e9dafa68625e732c416a",
+    "headSha": "b7cecc00f6e4095b6be50690edf0be269f5cd612",
+    "sha256": "a63de4d46b2a4f8f6ba1dd4b6ce67de6772d9d0bbdc456e1f8f0c8c33cb82866",
+    "changes": 147,
+    "files": 15,
+    "reviewable": 15,
+    "batchDigests": ["ba5c14d172d97f5e2bfbccd50fb7dd5a8d431e0ea34b3802b00353328a18672a"]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 8,
+    "title": "feat: add GitHub Action review foundation",
+    "group": "medium",
+    "baseSha": "e252f93442476f9adba668b8e2284336749d60d6",
+    "headSha": "50d270def183f6f41782d0f0cca6a23aa2df9302",
+    "sha256": "45f373ff67de8e652e1044912aaf27b6e412bad14bf71999ca9eda63238ab440",
+    "changes": 269,
+    "files": 6,
+    "reviewable": 6,
+    "batchDigests": ["b88bdc30f5ab10db2778c1870f1b172c13b115223a4f602434c83064c2da3c76"]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 23,
+    "title": "fix(review): derive riskLevel from filtered findings, add JSON output",
+    "group": "medium",
+    "baseSha": "db24f6a67a00379dc8c7955c65c4866729a6ead2",
+    "headSha": "030bd116bfa0d447323bd6e341a5aba8f035996e",
+    "sha256": "9e83da69bb76548f0c2fc5bdf83db83eca35f1f31d99f33e569873b2f5b0bf45",
+    "changes": 222,
+    "files": 15,
+    "reviewable": 15,
+    "batchDigests": ["095647cb3beb833f76be2b7f8f79790d3e1514c998972c54a81e76c422cd5c96"]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 4,
+    "title": "feat: add trusted repository review configuration",
+    "group": "medium",
+    "baseSha": "69dba70d706aa8edbaa42dfde9a388a9df935c5a",
+    "headSha": "a00b82ab9bc20a046a45319375dc9eebef7415b0",
+    "sha256": "01515f8f1c514462c902817dfc21b5d3c8ef913fba15253a6e6ede92eab88c22",
+    "changes": 314,
+    "files": 16,
+    "reviewable": 16,
+    "batchDigests": ["1e02a7b12068d33cdb81c17d3259e74672fcee96622af644d2bc632cd6879a45"]
+  },
+  {
+    "repo": "sindresorhus/pretty-bytes",
+    "pr": 61,
+    "title": "Fix `binary` and `bits` option being used together",
+    "group": "control",
+    "baseSha": "1000ebed9048c1a78ac9514193492bc2c36798f6",
+    "headSha": "6b3b0fbaf2fc6abfe2b2f137e97e36bc845a215f",
+    "sha256": "e0d374e4f7682584dc2c730e0ac811e7404d391a0810feb462e93c87f4b3b4e0",
+    "changes": 31,
+    "files": 2,
+    "reviewable": 2,
+    "batchDigests": ["e719b71b05f7a6a5814ced8e453feb884ca34fb8e8ae74eab753a699cf914b63"]
+  },
+  {
+    "repo": "more-itertools/more-itertools",
+    "pr": 659,
+    "title": "Fix issue 658 for split_after",
+    "group": "control",
+    "baseSha": "6793bd3e4ed15318746ed2511733f12a9932eb64",
+    "headSha": "9245cd04c043d0d646497934df72549943d5f868",
+    "sha256": "a85f0bd00c15184173c3f946752b36b179281e3420c8c0cfcec26294740cff2e",
+    "changes": 8,
+    "files": 2,
+    "reviewable": 2,
+    "batchDigests": ["1aadfacb3a44aee72d1989c8509b3ac60d35cae7b4c2ac8617fd2f52aba5478d"]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 29,
+    "title": "fix: report incomplete reviews for truncated GitHub file lists",
+    "group": "control",
+    "baseSha": "39011efec220968a6f7733be71513bcf96391042",
+    "headSha": "070ffdb78bad5cb6ebb19c59c6491a82ef5d000b",
+    "sha256": "03f45eb531b30c9d17eee87cb38a88d205a067c9fc1b336ec017b1c920e895f6",
+    "changes": 117,
+    "files": 10,
+    "reviewable": 10,
+    "batchDigests": ["664ccff295984f2a4a0adcb2883cf518cd6d7e4fbeadbf344ac5dd2c7cf4a28c"]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 40,
+    "title": "fix: preserve review snapshot and finding integrity",
+    "group": "large",
+    "baseSha": "63373c1d55ecb0888f65dbca4e195d292b7884f1",
+    "headSha": "e109010a2ca973c6f7e1f6ddc76a88fbb4134a84",
+    "sha256": "188924a7f02aa93ca1fa4ee1e7c43d9df1af1d20a94087dd814e27ddbd1e9b6b",
+    "changes": 866,
+    "files": 17,
+    "reviewable": 17,
+    "batchDigests": [
+      "9bee262c9a5258e4fd7866f44593bc43ada26041d4b9982226d197aad3f599bc",
+      "571e1327742ad51dd717655a0c2d61169dea8e5bba1e0f81656601a851e70138"
+    ]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 41,
+    "title": "Add offline review evaluation and accurate maintainer docs",
+    "group": "large",
+    "baseSha": "b7d9aab214969b55c51418e48bd6e4c20d1fdd92",
+    "headSha": "9cf5367a3a0c78b492d726255d3d1886f291c135",
+    "sha256": "6517f2261646e4e7201a1276b0c477b221359a16f1209b7885bdd8a5c26163d7",
+    "changes": 1096,
+    "files": 17,
+    "reviewable": 17,
+    "batchDigests": [
+      "ebc48d03c1adf6c23bb7ce00f5d87db6480075f3844d0e8a6d4751aa64261f92",
+      "147dbffb760136daba0801083b91ae346583ad7f6cf2ca613006f542b711a9e7"
+    ]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 45,
+    "title": "feat: add OpenAI-compatible reviews to the CLI and GitHub Action",
+    "group": "large",
+    "baseSha": "127db359e4b492347698cd3fefc6046367f3efaf",
+    "headSha": "53b0f7db1cd1b2b618136e6c6b3ec8bad4536fe1",
+    "sha256": "5fd9fb05c1427cfa48623e388cfc989cd1de3134f86aa1e56d348d452f5e06d1",
+    "changes": 1679,
+    "files": 38,
+    "reviewable": 38,
+    "batchDigests": [
+      "c882ff9206b1063c287b603e5abb60e0fbf416c8a38d0c8398ef17cf5561cec6",
+      "7eee78f002686ce649e0674d6f36139f50129e26f391f9781246a3b4efb44411",
+      "3865d9d72efadd8726ae5a4d9dd42fe1d61b7f338f85a22f3f5e427419309b51"
+    ]
+  },
+  {
+    "repo": "vuphongle/oss-pr-reviewer",
+    "pr": 1,
+    "title": "feat: initial oss-pr-reviewer v0.1.0 implementation",
+    "group": "xl",
+    "baseSha": "f3559b7d81a66c793f2f297a7626f1062618e4ad",
+    "headSha": "3627a4d264e33dffeff47f105c2a74c8af17a7c1",
+    "sha256": "8b9e7114abfaab56d7ee9b79fc9b6b5c736caccb102f171fdbe424956e7fd4e4",
+    "changes": 4921,
+    "files": 40,
+    "reviewable": 39,
+    "batchDigests": [
+      "7918d557b46481f928eb65a2f43de3113fb23bf7f1d299ebf10f811449c53efb",
+      "176dd4318f19b2943d788a831840238101923265f088acac1d3056ac858e0f6b"
+    ]
+  },
+  {
+    "repo": "vitest-dev/vitest",
+    "pr": 12041,
+    "title": "feat(experimental): add the `examples` test option",
+    "group": "xl",
+    "baseSha": "286f7c894c7ef764e18f9025d8f71569d390f3b7",
+    "headSha": "791965e092a85bb400a0afc76ab1626da44d276e",
+    "sha256": "030fea3d4a4c1f177f910c4223347e3bb6164553ef685d6e1eedeb813af93983",
+    "changes": 3428,
+    "files": 42,
+    "reviewable": 41,
+    "batchDigests": [
+      "a62888f0005c81ef32a18f3999d6abaf9551bf65984a768613ff4406e7958c73",
+      "7dfc0504ed44028c3788961f15c10fed38c3887744363a59aa8b30d7052aea02",
+      "9099d3f99bfa3a8639809d2c0501a994c8057cf7355766b91d59f6a5a5edd232",
+      "ff9d5d9366c1fcedcf719f4e8a6586531e6505ae0cc22beca5a30bbf8617cd36",
+      "ea3cb0b1d6c24f9117e998681190c132bd67e37131ba5213e09da2ad9101a507"
+    ]
+  }
+]
