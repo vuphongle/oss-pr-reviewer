@@ -2,8 +2,14 @@
 import { createServer } from 'node:http';
 import process from 'node:process';
 
-const server = createServer((request, response) => {
-  request.resume();
+const server = createServer(async (request, response) => {
+  let body = '';
+  for await (const chunk of request) body += chunk;
+  const payload = JSON.parse(body);
+  if (payload.max_tokens !== 8192 || payload.response_format?.json_schema?.strict !== true) {
+    response.writeHead(400).end();
+    return;
+  }
   if (
     request.method !== 'POST' ||
     request.url !== '/chat/completions' ||

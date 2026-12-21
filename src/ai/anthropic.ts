@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { buildReviewPrompt, REVIEW_SYSTEM_PROMPT } from '../review/prompt.js';
-import { categorySchema, riskLevelSchema, severitySchema } from '../review/schema.js';
+import { format } from './structured.js';
 import type { ProviderSettings } from '../config/provider.js';
 import type { ReviewInput, ReviewProvider } from './provider.js';
 import { parseReviewText } from './chat.js';
@@ -10,37 +10,6 @@ import { executeChat, requestOptions, type ReviewRequestOptions } from './runtim
 import { tokenCounts } from './usage.js';
 
 const endpoint = 'https://api.anthropic.com/v1/messages';
-
-// Use the supported JSON Schema subset on the wire. Local Zod validation still
-// enforces positive line numbers and nonempty strings after trimming.
-function objectSchema(properties: Record<string, unknown>) {
-  return {
-    type: 'object',
-    properties,
-    required: Object.keys(properties),
-    additionalProperties: false,
-  };
-}
-const text = { type: 'string' };
-const format = {
-  type: 'json_schema',
-  schema: objectSchema({
-    summary: text,
-    riskLevel: { type: 'string', enum: riskLevelSchema.options },
-    findings: {
-      type: 'array',
-      items: objectSchema({
-        severity: { type: 'string', enum: severitySchema.options },
-        category: { type: 'string', enum: categorySchema.options },
-        title: text,
-        file: text,
-        line: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
-        explanation: text,
-        recommendation: text,
-      }),
-    },
-  }),
-};
 
 const message = z.object({
   stop_reason: z.string(),
@@ -131,6 +100,7 @@ export class AnthropicReviewProvider implements ReviewProvider {
       input.batch,
       input.reviewRules,
       input.reviewBudget,
+      input.otherPaths,
     );
     const body = JSON.stringify({
       model: this.model,
@@ -147,6 +117,7 @@ export class AnthropicReviewProvider implements ReviewProvider {
       normalizeAnthropicError,
       parseMessage,
       messageUsage,
+      input.batchNumber,
     );
   }
 }

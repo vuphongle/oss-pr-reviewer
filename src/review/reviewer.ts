@@ -13,6 +13,7 @@ import { selectReviewFiles, type IncrementalScope } from './ignore.js';
 import { normalizeFiles } from './normalize.js';
 import { deduplicateFindings, filterFindings, severityOrder } from './severity.js';
 import { validateFindings } from './validate.js';
+import { ProviderError } from '../ai/errors.js';
 import type { ReviewProvider } from '../ai/provider.js';
 
 export interface ReviewExecution {
@@ -25,6 +26,7 @@ export interface ReviewExecution {
   ignoredFileCount: number;
   batchCount: number;
   rejectedFindings?: RejectedFinding[];
+  failedBatchCount?: number;
 }
 
 export const DEFAULT_REVIEW_CONCURRENCY = 4;
@@ -75,6 +77,11 @@ export function planReview(
   };
 }
 
+export interface BatchOptions {
+  batchContext?: boolean;
+  allowPartial?: boolean;
+}
+
 export async function reviewPullRequest(
   pullRequest: PullRequest,
   provider: ReviewProvider,
@@ -82,6 +89,7 @@ export async function reviewPullRequest(
   repositoryConfig: RepositoryConfig = DEFAULT_REPOSITORY_CONFIG,
   maxBatches = DEFAULT_MAX_REVIEW_BATCHES,
   scope?: IncrementalScope,
+  options: BatchOptions = {},
 ): Promise<ReviewExecution> {
   const { batches, reviewBudget, coverage, scopeNotice } = planReview(
     pullRequest,
@@ -103,15 +111,28 @@ export async function reviewPullRequest(
     };
   }
 
-  const results = await reviewBatches(
+  const { results, failures } = await reviewBatches(
     batches,
     provider,
     pullRequest,
     repositoryConfig.rules,
     reviewBudget,
+    options,
   );
-  const validated = results.map((result, index) =>
-    validateFindings(result.findings, batches[index]),
+  for (const [index, error] of failures) {
+    for (const file of batches[index].files) {
+      coverage.skippedFiles.push({
+        path: file.path,
+        reason: `batch ${index + 1} failed (${error.code})`,
+      });
+      coverage.reviewedFileCount--;
+    }
+  }
+  const warning = failures.length
+    ? `Incomplete review. ${failures.length} of ${batches.length} batches failed. Only successful batches contribute to findings and risk.\n\n`
+    : '';
+  const validated = results.flatMap((result, index) =>
+    result ? [validateFindings(result.findings, batches[index])] : [],
   );
   const rejectedFindings = validated.flatMap((result) => result.rejectedFindings);
   const findings = filterFindings(
@@ -127,12 +148,13 @@ export async function reviewPullRequest(
           'low',
         );
   const summary = results
-    .map((result) => result.summary.trim())
+    .map((result) => result?.summary.trim())
     .filter(Boolean)
     .join(' ');
 
   return {
-    result: { summary: prefix + summary, riskLevel, findings },
+    result: { summary: warning + prefix + summary, riskLevel, findings },
+    ...(failures.length && { failedBatchCount: failures.length }),
     ...coverage,
     rejectedFindings,
   };
@@ -144,8 +166,10 @@ async function reviewBatches(
   pullRequest: PullRequest,
   reviewRules: RepositoryConfig['rules'],
   reviewBudget: ReturnType<typeof getConfiguredReviewBudget>,
-): Promise<ReviewResult[]> {
-  const results = new Array<ReviewResult>(batches.length);
+  options: BatchOptions,
+) {
+  const results = new Array<ReviewResult | undefined>(batches.length);
+  const errors = new Map<number, ProviderError>();
   let nextIndex = 0;
   let failed = false;
   let firstError: unknown;
@@ -159,11 +183,33 @@ async function reviewBatches(
         results[index] = await provider.review({
           pullRequest,
           batch: batches[index],
+          batchNumber: index + 1,
+          ...(options.batchContext && {
+            otherPaths: batches
+              .filter((_, i) => i !== index)
+              .flatMap((batch) => batch.files.map((file) => file.path))
+              .slice(0, 50),
+          }),
           reviewRules,
           reviewBudget,
         });
       } catch (error) {
         if (failed) return;
+        if (
+          options.allowPartial &&
+          error instanceof ProviderError &&
+          [
+            'timeout',
+            'connection',
+            'service_unavailable',
+            'context_exceeded',
+            'output_truncated',
+            'invalid_response',
+          ].includes(error.code)
+        ) {
+          errors.set(index, error);
+          continue;
+        }
         failed = true;
         firstError = error;
         return;
@@ -174,5 +220,7 @@ async function reviewBatches(
   const workerCount = Math.min(DEFAULT_REVIEW_CONCURRENCY, batches.length);
   await Promise.all(Array.from({ length: workerCount }, () => worker()));
   if (failed) throw firstError;
-  return results;
+  const failures = [...errors].sort(([a], [b]) => a - b);
+  if (failures.length === batches.length) throw failures[0][1];
+  return { results, failures };
 }

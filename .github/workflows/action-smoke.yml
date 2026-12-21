@@ -45,6 +45,13 @@ jobs:
           provider: openai-compatible
           base-url: ${{ steps.fixture.outputs.url }}
           model: local-fixture
+          response-format: json-schema
+          max-completion-tokens: '8192'
+          timeout-ms: '15000'
+          max-retries: '0'
+          metrics: 'true'
+          batch-context: 'true'
+          allow-partial: 'true'
           auth-mode: none
       - name: Check report and composite outputs
         env:

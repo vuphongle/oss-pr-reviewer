@@ -1,3 +1,4 @@
+import { gatewayFormat } from './structured.js';
 import { URL } from 'node:url';
 import { z } from 'zod';
 import type { ProviderSettings } from '../config/provider.js';
@@ -10,7 +11,7 @@ import { ProviderError } from './errors.js';
 const capabilities = z.object({
   model: z.string().trim().min(1),
   authMode: z.enum(['bearer', 'none']).default('bearer'),
-  responseFormat: z.enum(['json-object', 'prompt']).default('json-object'),
+  responseFormat: z.enum(['json-object', 'json-schema', 'prompt']).default('json-object'),
   tokenParameter: z.enum(['max_tokens', 'max_completion_tokens']).default('max_tokens'),
   temperature: z.enum(['0', 'omit']).default('omit'),
 });
@@ -74,6 +75,7 @@ export class OpenAiCompatibleReviewProvider implements ReviewProvider {
       messages: chatMessages(input),
       [tokenParameter]: this.options.maxCompletionTokens,
       ...(temperature === '0' && { temperature: 0 }),
+      ...(responseFormat === 'json-schema' && { response_format: gatewayFormat }),
       ...(responseFormat === 'json-object' && { response_format: { type: 'json_object' } }),
     });
     return executeChat(
@@ -83,6 +85,8 @@ export class OpenAiCompatibleReviewProvider implements ReviewProvider {
       () => postJson(this.endpoint, this.headers, body, this.options.timeoutMs),
       (error) => normalizeFetchError('Gateway', error),
       parseCompletion,
+      undefined,
+      input.batchNumber,
     );
   }
 }

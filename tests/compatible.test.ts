@@ -23,6 +23,24 @@ afterEach(() => {
 });
 
 describe('compatible Chat Completions', () => {
+  it('honors zero retries on temporary errors and validates strict-mode responses locally', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(globalThis.Response.json({}, { status: 503 }))
+      .mockResolvedValueOnce(
+        globalThis.Response.json({
+          choices: [{ finish_reason: 'stop', message: { content: '{"findings":[]}' } }],
+        }),
+      );
+    vi.stubGlobal('fetch', fetch);
+    const provider = createReviewProvider(
+      { ...settings, responseFormat: 'json-schema', maxRetries: '0' },
+      credentials,
+    );
+    await expect(provider.review(input)).rejects.toMatchObject({ code: 'service_unavailable' });
+    await expect(provider.review(input)).rejects.toMatchObject({ code: 'invalid_response' });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
   it('keeps gateway keys isolated and preserves opaque model and path prefix', async () => {
     vi.stubEnv('OPENAI_CUSTOM_HEADERS', 'X-Secret: secret');
     const fetch = vi.fn().mockResolvedValue(success());

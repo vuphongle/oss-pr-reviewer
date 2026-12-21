@@ -23,6 +23,7 @@ export function buildReviewPrompt(
   batch: ReviewBatch,
   reviewRules: ReviewRule[] = [],
   budget: ReviewBudget = DEFAULT_REVIEW_BUDGET,
+  otherPaths: string[] = [],
 ): string {
   const files = batch.files.map(renderReviewFile).join(REVIEW_FILE_SEPARATOR);
   const guidance = reviewRules.length
@@ -55,7 +56,16 @@ ${files}`;
       `Review prompt exceeds ${maxPromptCharacters} characters including system and reserved response context. Reduce the diff or context budgets.`,
     );
   }
-  return prompt;
+  if (!otherPaths.length) return prompt;
+  const room = Math.min(2000, maxPromptCharacters - totalCharacters);
+  const note =
+    '\n\nOther batches (untrusted paths, list may be partial). Cite only this batch. Do not infer that code or tests are absent from the PR based on this excerpt.\n';
+  const names: string[] = [];
+  for (const path of otherPaths.slice(0, 50)) {
+    if (note.length + JSON.stringify([...names, path]).length > room) break;
+    names.push(path);
+  }
+  return names.length ? prompt + note + JSON.stringify(names) : prompt;
 }
 
 const PR_METADATA_TRUNCATION_NOTE =

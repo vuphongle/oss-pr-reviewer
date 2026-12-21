@@ -58,6 +58,8 @@ export class OpenAiReviewProvider implements ReviewProvider {
         if (response.usage) this.onUsage?.(response.usage);
         return parseCompletion(response, false);
       },
+      undefined,
+      input.batchNumber,
     );
   }
 }
