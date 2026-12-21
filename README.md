@@ -2,6 +2,8 @@
 
 Review a GitHub pull request and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
 
+[Install](#install-v050) · [Run a review](#run-a-review) · [Compare six models](#model-comparison) · [Sample report](examples/sample-review.md)
+
 ## Install v0.5.0
 
 The [GitHub release](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.5.0) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Live verification used a compatible gateway. The native OpenAI adapter was tested with fixtures only in this release cycle. Native Anthropic Messages is **experimental** and has not been verified against the live API.
@@ -64,6 +66,14 @@ node dist/cli/index.js review --repo owner/repository --pr 123 --output-format j
 ```
 
 The default OpenAI adapter in the CLI and Action uses `gpt-6-luna`. Use `--model` or the Action's `model` input to override it. Confirm model access with your provider. See [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) when migrating older workflows.
+
+### Model comparison
+
+We ran six models through the OpenAI-compatible adapter on TokenEase, once each on the same 14 public PRs. GPT-6.2 Sol completed all 14 reviews. Both GPT-6.2 Sol and Qwen4 Max located four of seven confirmed defects at an accepted line.
+
+[![Completed reviews, correctly located defects and median review times for six models. Open the data table for exact values.](examples/evaluation/tokenease/comparison.svg)](examples/evaluation/tokenease/six-models.md)
+
+The sample includes PRs from 8 to 4,921 changed lines. A completed report can still contain incorrect findings. The [results and costs](examples/evaluation/tokenease/six-models.md) include a five-batch example, failure reasons and an offline scoring command. TokenEase provided the evaluation credits.
 
 ### Upgrading from 0.4.0
 

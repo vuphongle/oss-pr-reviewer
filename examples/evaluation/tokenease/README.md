@@ -1,5 +1,7 @@
 # DeepSeek V4.1 Flash and Qwen4 Max on 14 public PRs
 
+The [six-model follow-up](six-models.md) compares the same PRs at 8,192 output tokens. It includes GPT-6.2 Sol, Claude Haiku 5.5, Claude Sonnet 5.5 and GLM-5.3 Flash.
+
 **The output budget dominated this comparison.** With a 4,096-token limit, DeepSeek produced 37 usable reviews out of 42 and Qwen produced four. Every one of the 134 requests returned HTTP 200. A client that counted only HTTP errors would have missed all 43 failed reviews.
 
 ## Completion and usage
