@@ -82,6 +82,21 @@ node dist/cli/index.js review --repo owner/repository --pr 123 \
 
 ### Model comparison
 
+#### v0.6.0 delivery on 14 public PRs
+
+Six models reviewed each PR through TokenEase at an 8,192-token cap. The v0.6.0 configuration requested strict JSON Schema and added a bounded list of eligible paths on multi-batch reviews.
+
+| Outcome          | JSON object | Schema and path context |
+| ---------------- | ----------: | ----------------------: |
+| Complete reports |       57/84 |               **72/84** |
+| Invalid response |          16 |                       0 |
+| Output limit     |          11 |                      11 |
+| Timeout          |           0 |                       1 |
+
+A complete report can miss a defect. In [96 separate regression probes](examples/evaluation/reliability/README.md), including tests reduced alerts on the original changes from 23/24 to 13/24. Both views diagnosed 18/24 deliberately introduced regressions. [Compare individual models and reproduce the scores](examples/evaluation/reliability/README.md#how-often-did-the-reviewer-deliver-a-complete-report). TokenEase supplied the credits.
+
+#### Earlier six-model benchmark
+
 In the v0.5.0 study we ran six models through the OpenAI-compatible adapter on TokenEase, once each on the same 14 public PRs. GPT-6.2 Sol completed all 14 reviews. Both GPT-6.2 Sol and Qwen4 Max located four of seven confirmed defects at an accepted line.
 
 [![Completed reviews, correctly located defects and median review times for six models. Open the data table for exact values.](examples/evaluation/tokenease/comparison.svg)](examples/evaluation/tokenease/six-models.md)

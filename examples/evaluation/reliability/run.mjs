@@ -1,7 +1,7 @@
 // The default mode verifies the four source/test pairs locally. Live mode spends API credit.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import { URL } from 'node:url';
@@ -49,10 +49,23 @@ if (mode === '--live') {
     },
   );
   const output = join(dir, 'reports');
-  mkdirSync(output, { mode: 0o700 });
-  for (const { name, digest, input } of jobs) {
+  mkdirSync(output, { mode: 0o700, recursive: true });
+  const profile = createHash('sha256')
+    .update(JSON.stringify([baseUrl, model]))
+    .digest('hex');
+  const pending = jobs.filter(({ name, digest }) => {
+    const file = join(output, name + '.json');
+    if (!existsSync(file)) return true;
+    const prior = JSON.parse(readFileSync(file));
+    assert(
+      prior.profile === profile && prior.digest === digest && (prior.review || prior.error),
+      'Incompatible previous report. Use a fresh private input directory.',
+    );
+    return false;
+  });
+  for (const { name, digest, input } of pending) {
     metrics.length = 0;
-    const row = { digest, metrics };
+    const row = { profile, digest, metrics };
     try {
       row.review = await reviewPullRequest(input, provider, 'low', config, 1);
     } catch (error) {
