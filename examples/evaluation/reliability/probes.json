@@ -1,0 +1,94 @@
+[
+  {
+    "pr": {
+      "baseSha": "73f94217f5d60461f4105ea9da016a394981e362",
+      "body": "",
+      "changedFileCount": 7,
+      "headSha": "560bfce2961f891de09775fa52edbf1f67f5e0cf",
+      "number": 50,
+      "owner": "vuphongle",
+      "repository": "oss-pr-reviewer",
+      "title": "fix: retain the strongest finding and distinguish unreviewed diffs"
+    },
+    "path": "src/review/severity.ts",
+    "line": 26,
+    "from": "severityOrder[finding.severity] > severityOrder[previous.severity]",
+    "to": "severityOrder[finding.severity] < severityOrder[previous.severity]",
+    "test": "tests/review.test.ts",
+    "digests": {
+      "original-source": "2b4fe1079bbbbf0775b08aa3f70077d3c9cc261b3ec7b7023d7195eec83b285e",
+      "original-tests": "abe8cb7bfa6f24fe234c36328cbefe76f5ffd445a8b53737aaf27feff7290e52",
+      "mutation-source": "15129b0a79cd23733762ac46d64af95eb357976f795a0aacf4257b4afe981445",
+      "mutation-tests": "7c4f2075e987c782b4e57f1efcebe596bb07201da779bb0d4ca0387080b0de1d"
+    }
+  },
+  {
+    "pr": {
+      "baseSha": "f8d9645a8d1df1d7d858f0d57d96c2c8c355866c",
+      "body": "",
+      "changedFileCount": 12,
+      "headSha": "3f18f6abde63259b99400afc98056de1a6a49857",
+      "number": 60,
+      "owner": "vuphongle",
+      "repository": "oss-pr-reviewer",
+      "title": "feat: support explicit incremental summaries in GitHub Actions"
+    },
+    "path": "src/cli/commands/review.ts",
+    "line": 69,
+    "from": "pullRequest.headSha !== expectedHeadSha",
+    "to": "pullRequest.headSha === expectedHeadSha",
+    "test": "tests/incremental.test.ts",
+    "digests": {
+      "original-source": "28a4cf9fef58d1c6a6b86666e834ac074f38b25f0e49504925c221f42bbfb218",
+      "original-tests": "3b6641763e53680e4c93e6337c81aac3b8032839428e7f07eb175700e85fc4aa",
+      "mutation-source": "2d79881c493f6e71f868be3156b1c591f7c8e4e43ca1745ff53621239f2008d3",
+      "mutation-tests": "c5be5a8caf686717f1c3b88e7ab915282e4c2583f0e5e40de78b2bf913183ad6"
+    }
+  },
+  {
+    "pr": {
+      "baseSha": "b08967790b9f822becc35308d1fcc2bbff87b8cd",
+      "body": "",
+      "changedFileCount": 3,
+      "headSha": "6587a4f96145bddefe8e4fefc213b98ecd9e877c",
+      "number": 64,
+      "owner": "vuphongle",
+      "repository": "oss-pr-reviewer",
+      "title": "fix: reject empty CLI severity before review"
+    },
+    "path": "src/cli/index.ts",
+    "line": 62,
+    "from": "options.minSeverity !== undefined &&",
+    "to": "options.minSeverity &&",
+    "test": "tests/e2e.mjs",
+    "digests": {
+      "original-source": "6440bc35aac72cd5e57333b47f86aba13f106db48941f72860662729241e4284",
+      "original-tests": "35ba8ff054946a8c7201354bcf06bdec3adbf1f1d7f5968c01a02a8c445d5461",
+      "mutation-source": "f78fa2eba34b1e7ffdeb193042fdc09ef8f09bce6a188371d8bd5a88416e3d79",
+      "mutation-tests": "a18a8a760cb574a84ebe983554df7aad9d5354846129b168fe09592cc3161025"
+    }
+  },
+  {
+    "pr": {
+      "baseSha": "4a307c7cc72cf62f4e606f25d092298fafe33cfc",
+      "body": "",
+      "changedFileCount": 3,
+      "headSha": "71fe6876e8ee91850ca3af72b0b098d3e35b58f0",
+      "number": 67,
+      "owner": "vuphongle",
+      "repository": "oss-pr-reviewer",
+      "title": "fix: flag serious findings with unverified locations in report headers"
+    },
+    "path": "src/report/markdown.ts",
+    "line": 19,
+    "from": "severe.critical || severe.high",
+    "to": "counts.critical || counts.high",
+    "test": "tests/review-validation.test.ts",
+    "digests": {
+      "original-source": "84c9912516d26ecf154c0a96d360c08c2c442006558a5b5acc2d0a34d77ce17b",
+      "original-tests": "0fe4e5cc91dfdf79a34ba4b0407d78ebc62ca57a39ef0560fa72e625791792f5",
+      "mutation-source": "94f834a03836018d60d047265adf3fd7722a7eaeff937b9964e34bf8f453d9b9",
+      "mutation-tests": "c247db3dea6d37e90687ece8e067ad7977dbb136e0dc60e87f3688a457b5ec34"
+    }
+  }
+]

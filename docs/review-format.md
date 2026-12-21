@@ -2,9 +2,11 @@
 
 The default Markdown report includes PR metadata and reviewed head, summary, risk, findings, file coverage, skipped reasons, and an advisory disclaimer. The Action appends a separately bounded rendering to its job summary; see [Action output limits](github-actions.md#output-and-limitations).
 
-`--output-format json` serializes the current `ReviewReportData` object with two-space indentation and a final newline. It contains `pullRequest`, `result`, `skippedFiles`, `reviewedFileCount`, `changedFileCount`, `fileListStatus`, `truncatedFileCount`, `ignoredFileCount`, and `batchCount`. `result` contains `summary`, `riskLevel`, and `findings`.
+`--output-format json` writes the legacy report fields with two-space indentation and a final newline. It contains `pullRequest`, `result`, `skippedFiles`, `reviewedFileCount`, `changedFileCount`, `fileListStatus`, `truncatedFileCount`, `ignoredFileCount`, and `batchCount`. `result` contains `summary`, `riskLevel`, and `findings`.
 
 **The JSON currently includes the raw `pullRequest.body` and `pullRequest.files[].patch` data fetched from GitHub, including content that may have been excluded from AI input. It has no `schemaVersion`.** Treat saved JSON as potentially sensitive repository data, review it before sharing, and validate the fields your integration consumes. This is not a stable versioned interchange contract.
+
+With `--allow-partial`, check `result.summary` for an incomplete review, `skippedFiles` for failed batch numbers and error codes, and `reviewedFileCount` for successful coverage. `batchCount` counts all planned batches. `fileListStatus` describes GitHub retrieval only. Per-batch execution metrics go to stderr separately.
 
 ## Empty findings and risk
 

@@ -2,16 +2,16 @@
 
 Review a GitHub pull request and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
 
-[Install](#install-v050) · [Run a review](#run-a-review) · [Compare six models](#model-comparison) · [Sample report](examples/sample-review.md)
+[Install](#install-v060) · [Run a review](#run-a-review) · [Compare six models](#model-comparison) · [Sample report](examples/sample-review.md)
 
-## Install v0.5.0
+## Install v0.6.0
 
-The [GitHub release](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.5.0) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Live verification used a compatible gateway. The native OpenAI adapter was tested with fixtures only in this release cycle. Native Anthropic Messages is **experimental** and has not been verified against the live API.
+The [GitHub release](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.6.0) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Live verification used a compatible gateway. The native OpenAI adapter was tested with fixtures only in this release cycle. Native Anthropic Messages is **experimental** and has not been verified against the live API.
 
-With Node.js 20 or newer, install the [npm package](https://www.npmjs.com/package/oss-pr-reviewer/v/0.5.0) in a clean directory.
+Use Node.js 20 or newer. The release archive below installs the exact GitHub build. To install from the [npm registry](https://www.npmjs.com/package/oss-pr-reviewer), check that it lists this version first.
 
 ```bash
-npm install --save-exact oss-pr-reviewer@0.5.0
+npm install --save-exact oss-pr-reviewer@0.6.0
 ./node_modules/.bin/oss-pr-reviewer --version
 ./node_modules/.bin/oss-pr-reviewer review --help
 ```
@@ -21,9 +21,9 @@ npm install --save-exact oss-pr-reviewer@0.5.0
 For an installation with an explicit checksum check, use a separate clean directory on macOS or Linux with GitHub CLI installed.
 
 ```bash
-gh release download v0.5.0 --repo vuphongle/oss-pr-reviewer --pattern '*.tgz' --pattern SHA256SUMS
+gh release download v0.6.0 --repo vuphongle/oss-pr-reviewer --pattern '*.tgz' --pattern SHA256SUMS
 shasum -a 256 -c SHA256SUMS
-npm install --ignore-scripts --engine-strict ./oss-pr-reviewer-0.5.0.tgz
+npm install --ignore-scripts --engine-strict ./oss-pr-reviewer-0.6.0.tgz
 ./node_modules/.bin/oss-pr-reviewer --version
 ./node_modules/.bin/oss-pr-reviewer review --help
 ```
@@ -35,7 +35,7 @@ Use `./node_modules/.bin/oss-pr-reviewer` in place of `node dist/cli/index.js` i
 For the checkout toolchain, use Node.js 20.19+ on the 20.x line or 22.13+ on the 22.x line, with npm.
 
 ```bash
-git clone --branch v0.5.0 https://github.com/vuphongle/oss-pr-reviewer.git
+git clone --branch v0.6.0 https://github.com/vuphongle/oss-pr-reviewer.git
 cd oss-pr-reviewer
 npm ci
 npm run build
@@ -67,9 +67,22 @@ node dist/cli/index.js review --repo owner/repository --pr 123 --output-format j
 
 The default OpenAI adapter in the CLI and Action uses `gpt-6-luna`. Use `--model` or the Action's `model` input to override it. Confirm model access with your provider. See [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) when migrating older workflows.
 
+### Large reviews and provider limits
+
+For a compatible endpoint that supports strict JSON Schema, try the following settings after configuring the [gateway profile](docs/configuration.md#provider-settings). Each batch gets one attempt. The example keeps the report and timing data separate.
+
+```bash
+node dist/cli/index.js review --repo owner/repository --pr 123 \
+  --provider openai-compatible --response-format json-schema \
+  --max-completion-tokens 8192 --timeout-ms 180000 --max-retries 0 \
+  --batch-context --metrics --output review.md 2>review.log
+```
+
+`--batch-context` adds a short list of eligible paths from other batches. Review still stops on failure by default. Use `--allow-partial` to retain successful batches after [recoverable failures](docs/runtime-reliability.md#partial-reviews). Check the warning and skipped files before relying on an incomplete report. An output cap applies to each request. Larger limits and additional attempts can increase cost.
+
 ### Model comparison
 
-We ran six models through the OpenAI-compatible adapter on TokenEase, once each on the same 14 public PRs. GPT-6.2 Sol completed all 14 reviews. Both GPT-6.2 Sol and Qwen4 Max located four of seven confirmed defects at an accepted line.
+In the v0.5.0 study we ran six models through the OpenAI-compatible adapter on TokenEase, once each on the same 14 public PRs. GPT-6.2 Sol completed all 14 reviews. Both GPT-6.2 Sol and Qwen4 Max located four of seven confirmed defects at an accepted line.
 
 [![Completed reviews, correctly located defects and median review times for six models. Open the data table for exact values.](examples/evaluation/tokenease/comparison.svg)](examples/evaluation/tokenease/six-models.md)
 
@@ -121,7 +134,7 @@ See [local inference and provider settings](docs/configuration.md#provider-setti
 
 ### Anthropic Messages
 
-**Experimental in 0.5.0.** The native adapter has fixture coverage only. Live verification is pending. Set `ANTHROPIC_API_KEY` in the environment and choose a model ID available to your account.
+**Experimental in 0.6.0.** The native adapter has fixture coverage only. Live verification is pending. Set `ANTHROPIC_API_KEY` in the environment and choose a model ID available to your account.
 
 ```bash
 node dist/cli/index.js review --repo owner/repository --pr 123 \

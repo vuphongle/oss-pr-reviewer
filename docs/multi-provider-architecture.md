@@ -1,6 +1,6 @@
 # Multi-provider architecture
 
-One review selects one adapter, endpoint, credential and model before fetching the PR. Every batch uses the same instance. A provider failure ends the review after any allowed retries. The reviewer never tries an alternate endpoint, model, provider or response mode.
+One review selects one adapter, endpoint, credential and model before fetching the PR. Every batch uses the same instance. By default a provider failure ends the review after any allowed retries. [Partial mode](runtime-reliability.md#partial-reviews) can retain successful batches after selected failures. The reviewer never tries an alternate endpoint, model, provider or response mode.
 
 - CLI options override environment settings. The Action passes explicit inputs and secrets. Repository YAML controls review policy only.
 - The factory resolves an adapter from a closed registry. The default entry preserves existing OpenAI behavior. The compatible entry requires a model and API root supplied by the operator.
