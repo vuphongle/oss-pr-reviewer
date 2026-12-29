@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { buildReviewPrompt, REVIEW_SYSTEM_PROMPT } from '../review/prompt.js';
 import { format } from './structured.js';
-import type { ProviderSettings } from '../config/provider.js';
+import { hasGatewayOptions, type ProviderSettings } from '../config/provider.js';
 import type { ReviewInput, ReviewProvider } from './provider.js';
 import { parseReviewText } from './chat.js';
 import { ProviderError } from './errors.js';
@@ -73,7 +73,7 @@ export class AnthropicReviewProvider implements ReviewProvider {
       );
     if (!settings.model?.trim())
       throw new ProviderError('configuration', 'Anthropic requires an explicit model ID.');
-    if (settings.baseUrl || settings.authMode || settings.tokenParameter || settings.temperature)
+    if (hasGatewayOptions(settings))
       throw new ProviderError(
         'configuration',
         'Gateway options require provider openai-compatible.',

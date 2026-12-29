@@ -77,6 +77,7 @@ describe('Anthropic Messages', () => {
     { baseUrl: 'https://other.test' },
     { responseFormat: 'json-object' },
     { temperature: '0' },
+    { reasoningEffort: 'low' },
     { tokenParameter: 'max_tokens' },
   ])('rejects conflicting options %j', (options) => {
     expect(() => createReviewProvider({ ...settings, ...options }, credentials)).toThrow(

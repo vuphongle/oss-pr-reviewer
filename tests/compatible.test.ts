@@ -76,6 +76,7 @@ describe('compatible Chat Completions', () => {
         authMode: 'none',
         responseFormat: 'prompt',
         tokenParameter: 'max_completion_tokens',
+        reasoningEffort: 'none',
         temperature: '0',
       },
       credentials,
@@ -87,6 +88,7 @@ describe('compatible Chat Completions', () => {
       model: settings.model,
       messages: expect.any(Array),
       temperature: 0,
+      reasoning_effort: 'none',
       max_completion_tokens: 4096,
     });
   });
@@ -101,6 +103,14 @@ describe('compatible Chat Completions', () => {
     'http://localhost.example.test',
   ])('rejects unsafe or missing API root %s', (baseUrl) => {
     expect(() => createReviewProvider({ ...settings, baseUrl }, credentials)).toThrow(/base-url/);
+  });
+  it('rejects unknown reasoning levels and incompatible provider settings', () => {
+    expect(() =>
+      createReviewProvider({ ...settings, reasoningEffort: 'off' }, credentials),
+    ).toThrow(/reasoningEffort/);
+    expect(() => createReviewProvider({ reasoningEffort: 'low' }, credentials)).toThrow(
+      /openai-compatible/,
+    );
   });
   it('rejects missing models, wrong auth mode and credential fallback', () => {
     expect(() => createReviewProvider({ ...settings, model: ' ' }, credentials)).toThrow(/model/);

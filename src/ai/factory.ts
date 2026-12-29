@@ -2,7 +2,7 @@ import process from 'node:process';
 import type { ReviewRequestOptions } from './runtime.js';
 import type { AppConfig } from '../config/index.js';
 import { ProviderError } from './errors.js';
-import type { ProviderSettings } from '../config/provider.js';
+import { hasGatewayOptions, type ProviderSettings } from '../config/provider.js';
 import { AnthropicReviewProvider } from './anthropic.js';
 import { OpenAiCompatibleReviewProvider } from './openai-compatible.js';
 import { OpenAiReviewProvider } from './client.js';
@@ -39,13 +39,7 @@ const adapters = new Map<string, Adapter>([
     {
       key: 'openaiApiKey',
       build: (settings, key, options) => {
-        if (
-          settings.baseUrl ||
-          settings.authMode ||
-          settings.responseFormat ||
-          settings.tokenParameter ||
-          settings.temperature
-        ) {
+        if (hasGatewayOptions(settings) || settings.responseFormat) {
           throw new ProviderError(
             'configuration',
             'Gateway options require provider openai-compatible.',

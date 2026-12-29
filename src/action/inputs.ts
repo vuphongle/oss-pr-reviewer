@@ -28,6 +28,7 @@ export interface ActionEnvironment {
   ACTION_AUTH_MODE?: string;
   ACTION_RESPONSE_FORMAT?: string;
   ACTION_TOKEN_PARAMETER?: string;
+  ACTION_REASONING_EFFORT?: string;
   ACTION_TEMPERATURE?: string;
   ACTION_MAX_COMPLETION_TOKENS?: string;
   ACTION_TIMEOUT_MS?: string;
@@ -99,6 +100,7 @@ export function parseActionInputs(environment: ActionEnvironment): ActionInputs 
     authMode: environment.ACTION_AUTH_MODE?.trim() || undefined,
     responseFormat: environment.ACTION_RESPONSE_FORMAT?.trim() || undefined,
     tokenParameter: environment.ACTION_TOKEN_PARAMETER?.trim() || undefined,
+    reasoningEffort: environment.ACTION_REASONING_EFFORT?.trim() || undefined,
     temperature: environment.ACTION_TEMPERATURE?.trim() || undefined,
     model,
     minSeverity: rawSeverity as Severity | undefined,
