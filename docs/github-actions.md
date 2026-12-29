@@ -21,13 +21,13 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuphongle/oss-pr-reviewer@3334162b8620028923b1de3b2c6701ac3c3252c2 # v0.6.0
+      - uses: vuphongle/oss-pr-reviewer@0eb1a6c8a1c0907de41cd658aa47e3898c14aa96 # v0.7.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-The examples pin the [v0.6.0 Action implementation](https://github.com/vuphongle/oss-pr-reviewer/commit/3334162b8620028923b1de3b2c6701ac3c3252c2). The hosted summary check uses a local model fixture. Live CLI verification used an OpenAI-compatible gateway. Direct OpenAI API verification was outside the tested coverage for this release. Existing workflows keep the `github-token`, `openai-api-key`, `model`, `min-severity` and `post-comment` inputs. The `comment-action`, `comment-id` and `comment-url` outputs remain available. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
+The examples pin the [v0.7.0 Action implementation](https://github.com/vuphongle/oss-pr-reviewer/commit/0eb1a6c8a1c0907de41cd658aa47e3898c14aa96). The hosted summary check uses a local model fixture. Live CLI verification used an OpenAI-compatible gateway. Direct OpenAI API verification was outside the tested coverage for this release. Existing workflows keep the `github-token`, `openai-api-key`, `model`, `min-severity` and `post-comment` inputs. The `comment-action`, `comment-id` and `comment-url` outputs remain available. If you use `@v0.4.0`, update the `uses` reference and remove any explicit `model: gpt-4o-mini` to adopt the new default. Changing only the model on that tag leaves Luna's reasoning enabled, which conflicts with `temperature: 0`.
 
 The examples use a per-repository, per-pull-request concurrency group with `cancel-in-progress: true`, so a newer push cancels an older queued or running review where GitHub can cancel it. The publisher also re-reads the current PR head immediately before creating or updating a comment and skips publication when the reviewed head SHA is stale. This is best-effort protection: GitHub's comment-create API has no compare-and-swap or idempotency key, so already-running concurrent creations cannot receive a strict duplicate guarantee.
 
@@ -49,7 +49,7 @@ permissions:
   pull-requests: write
 
 steps:
-  - uses: vuphongle/oss-pr-reviewer@3334162b8620028923b1de3b2c6701ac3c3252c2 # v0.6.0
+  - uses: vuphongle/oss-pr-reviewer@0eb1a6c8a1c0907de41cd658aa47e3898c14aa96 # v0.7.0
     with:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -72,6 +72,7 @@ steps:
 | `auth-mode`             | no                      | `bearer`                   | Explicit `none` disables auth for trusted compatible endpoints.                                     |
 | `response-format`       | no                      | provider default           | Compatible uses `json-object`, Anthropic uses `json-schema`. Both allow `json-schema` and `prompt`. |
 | `token-parameter`       | no                      | `max_tokens`               | Compatible endpoints can use `max_completion_tokens`.                                               |
+| `reasoning-effort`      | no                      | omitted                    | [Compatible levels](configuration.md#provider-settings). Added in v0.7.0.                           |
 | `temperature`           | no                      | `omit`                     | Compatible endpoints can set `'0'`.                                                                 |
 | `max-completion-tokens` | no                      | `4096`                     | Positive output token cap per request.                                                              |
 | `timeout-ms`            | no                      | `60000`                    | Timeout per attempt in milliseconds.                                                                |
@@ -120,7 +121,7 @@ Use trusted workflow configuration for the URL and model. The Action does not in
 
 ### Anthropic example
 
-**Experimental in 0.6.0.** Live Anthropic verification is pending. Use the pinned revision above. Set `REVIEW_MODEL` to an accessible model ID and replace the review step's `with` block with
+**Experimental in 0.7.0.** Live Anthropic verification is pending. Use the pinned revision above. Set `REVIEW_MODEL` to an accessible model ID and replace the review step's `with` block with
 
 ```yaml
 with:
