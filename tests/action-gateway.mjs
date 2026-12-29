@@ -15,7 +15,11 @@ const server = createServer(async (request, response) => {
     let body = '';
     for await (const chunk of request) body += chunk;
     const payload = JSON.parse(body);
-    if (payload?.max_tokens !== 8192 || payload.response_format?.json_schema?.strict !== true) {
+    if (
+      payload?.max_tokens !== 8192 ||
+      payload.response_format?.json_schema?.strict !== true ||
+      payload.reasoning_effort !== 'low'
+    ) {
       response.writeHead(400).end();
       return;
     }

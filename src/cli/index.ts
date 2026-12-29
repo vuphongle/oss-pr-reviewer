@@ -40,6 +40,7 @@ program
     'model output (compatible: json-object, json-schema or prompt, Anthropic: json-schema or prompt)',
   )
   .option('--token-parameter <name>', 'compatible output cap (max_tokens, max_completion_tokens)')
+  .option('--reasoning-effort <level>', 'compatible reasoning effort (omitted by default)')
   .option('--temperature <value>', 'compatible temperature (omit, 0)')
   .option('--max-completion-tokens <number>', 'output token cap per batch (default: 4096)')
   .option('--timeout-ms <number>', 'timeout per provider attempt in milliseconds (default: 60000)')

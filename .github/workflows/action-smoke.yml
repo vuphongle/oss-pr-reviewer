@@ -46,6 +46,7 @@ jobs:
           base-url: ${{ steps.fixture.outputs.url }}
           model: local-fixture
           response-format: json-schema
+          reasoning-effort: low
           max-completion-tokens: '8192'
           timeout-ms: '15000'
           max-retries: '0'

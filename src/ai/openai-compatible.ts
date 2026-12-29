@@ -13,6 +13,7 @@ const capabilities = z.object({
   authMode: z.enum(['bearer', 'none']).default('bearer'),
   responseFormat: z.enum(['json-object', 'json-schema', 'prompt']).default('json-object'),
   tokenParameter: z.enum(['max_tokens', 'max_completion_tokens']).default('max_tokens'),
+  reasoningEffort: z.enum(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']).optional(),
   temperature: z.enum(['0', 'omit']).default('omit'),
 });
 
@@ -74,6 +75,7 @@ export class OpenAiCompatibleReviewProvider implements ReviewProvider {
       model,
       messages: chatMessages(input),
       [tokenParameter]: this.options.maxCompletionTokens,
+      reasoning_effort: this.config.reasoningEffort,
       ...(temperature === '0' && { temperature: 0 }),
       ...(responseFormat === 'json-schema' && { response_format: gatewayFormat }),
       ...(responseFormat === 'json-object' && { response_format: { type: 'json_object' } }),

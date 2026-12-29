@@ -2,28 +2,26 @@
 
 Review a GitHub pull request and save an advisory Markdown or JSON report. The CLI fetches PR metadata and patches, applies trusted base-commit rules and ignores, batches reviewable text, and validates and filters model findings. Maintainers decide what to fix or merge.
 
-[Install](#install-v060) · [Run a review](#run-a-review) · [Compare six models](#model-comparison) · [Sample report](examples/sample-review.md)
+[Install](#install-v070) · [Run a review](#run-a-review) · [Compare six models](#model-comparison) · [Sample report](examples/sample-review.md)
 
-## Install v0.6.0
+## Install v0.7.0
 
-The [GitHub release](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.6.0) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Live verification used a compatible gateway. The native OpenAI adapter was tested with fixtures only in this release cycle. Native Anthropic Messages is **experimental** and has not been verified against the live API.
+The [GitHub release](https://github.com/vuphongle/oss-pr-reviewer/releases/tag/v0.7.0) supports OpenAI by default and explicitly configured OpenAI-compatible endpoints. Live verification used a compatible gateway. The native OpenAI adapter was tested with fixtures only in this release cycle. Native Anthropic Messages is **experimental** and has not been verified against the live API.
 
-Use Node.js 20 or newer. The release archive below installs the exact GitHub build. To install from the [npm registry](https://www.npmjs.com/package/oss-pr-reviewer), check that it lists this version first.
+Use Node.js 20 or newer. To install from the [npm registry](https://www.npmjs.com/package/oss-pr-reviewer), first check that it lists this version.
 
 ```bash
-npm install --save-exact oss-pr-reviewer@0.6.0
-./node_modules/.bin/oss-pr-reviewer --version
-./node_modules/.bin/oss-pr-reviewer review --help
+npm view oss-pr-reviewer@0.7.0 version && npm install --save-exact oss-pr-reviewer@0.7.0
 ```
 
 ### Verify the GitHub archive
 
-For an installation with an explicit checksum check, use a separate clean directory on macOS or Linux with GitHub CLI installed.
+Install the release archive in a clean directory on macOS or Linux with GitHub CLI installed.
 
 ```bash
-gh release download v0.6.0 --repo vuphongle/oss-pr-reviewer --pattern '*.tgz' --pattern SHA256SUMS
+gh release download v0.7.0 --repo vuphongle/oss-pr-reviewer --pattern '*.tgz' --pattern SHA256SUMS
 shasum -a 256 -c SHA256SUMS
-npm install --ignore-scripts --engine-strict ./oss-pr-reviewer-0.6.0.tgz
+npm install --ignore-scripts --engine-strict ./oss-pr-reviewer-0.7.0.tgz
 ./node_modules/.bin/oss-pr-reviewer --version
 ./node_modules/.bin/oss-pr-reviewer review --help
 ```
@@ -35,7 +33,7 @@ Use `./node_modules/.bin/oss-pr-reviewer` in place of `node dist/cli/index.js` i
 For the checkout toolchain, use Node.js 20.19+ on the 20.x line or 22.13+ on the 22.x line, with npm.
 
 ```bash
-git clone --branch v0.6.0 https://github.com/vuphongle/oss-pr-reviewer.git
+git clone --branch v0.7.0 https://github.com/vuphongle/oss-pr-reviewer.git
 cd oss-pr-reviewer
 npm ci
 npm run build
@@ -80,7 +78,11 @@ node dist/cli/index.js review --repo owner/repository --pr 123 \
 
 `--batch-context` adds a short list of eligible paths from other batches. Review still stops on failure by default. Use `--allow-partial` to retain successful batches after [recoverable failures](docs/runtime-reliability.md#partial-reviews). Check the warning and skipped files before relying on an incomplete report. An output cap applies to each request. Larger limits and additional attempts can increase cost.
 
+If reasoning consumes the output budget, check `usage.reasoningTokens` in the metrics. For compatible routes, compare the default with a [supported reasoning level](docs/configuration.md#provider-settings) on the same PR before changing a workflow. Setting `--reasoning-effort low` can enable reasoning on a route that skips it by default.
+
 ### Model comparison
+
+The [v0.7.0 replay](examples/evaluation/reliability/reasoning.md) compares default and explicit reasoning settings for DeepSeek and Qwen and checks Sonnet JSON output on the same 14 PRs.
 
 #### v0.6.0 delivery on 14 public PRs
 
@@ -149,7 +151,7 @@ See [local inference and provider settings](docs/configuration.md#provider-setti
 
 ### Anthropic Messages
 
-**Experimental in 0.6.0.** The native adapter has fixture coverage only. Live verification is pending. Set `ANTHROPIC_API_KEY` in the environment and choose a model ID available to your account.
+**Experimental in 0.7.0.** The native adapter has fixture coverage only. Live verification is pending. Set `ANTHROPIC_API_KEY` in the environment and choose a model ID available to your account.
 
 ```bash
 node dist/cli/index.js review --repo owner/repository --pr 123 \

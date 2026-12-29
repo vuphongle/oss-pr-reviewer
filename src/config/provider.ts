@@ -7,11 +7,22 @@ export interface ProviderSettings {
   authMode?: string;
   responseFormat?: string;
   tokenParameter?: string;
+  reasoningEffort?: string;
   temperature?: string;
   maxCompletionTokens?: string;
   timeoutMs?: string;
   maxRetries?: string;
   metrics?: boolean;
+}
+
+export function hasGatewayOptions(settings: ProviderSettings) {
+  return Boolean(
+    settings.baseUrl ||
+    settings.authMode ||
+    settings.tokenParameter ||
+    settings.temperature ||
+    settings.reasoningEffort !== undefined,
+  );
 }
 
 export function resolveProviderSettings(
@@ -37,6 +48,7 @@ export function resolveProviderSettings(
     authMode: options.authMode ?? env.OSS_PR_REVIEWER_AUTH_MODE,
     responseFormat: options.responseFormat ?? env.OSS_PR_REVIEWER_RESPONSE_FORMAT,
     tokenParameter: options.tokenParameter ?? env.OSS_PR_REVIEWER_TOKEN_PARAMETER,
+    reasoningEffort: options.reasoningEffort ?? env.OSS_PR_REVIEWER_REASONING_EFFORT,
     temperature: options.temperature ?? env.OSS_PR_REVIEWER_TEMPERATURE,
   };
 }

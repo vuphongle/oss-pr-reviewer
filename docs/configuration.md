@@ -70,9 +70,10 @@ Select a provider in the CLI or Action. The repository YAML cannot choose an end
 | `--max-completion-tokens` | `OSS_PR_REVIEWER_MAX_COMPLETION_TOKENS` | Positive safe integer. Defaults to 4096.                                                                  |
 | `--timeout-ms`            | `OSS_PR_REVIEWER_TIMEOUT_MS`            | 1 to 2147483647 per attempt. Defaults to 60000.                                                           |
 | `--max-retries`           | `OSS_PR_REVIEWER_MAX_RETRIES`           | 0 to 10 additional attempts. Defaults to 2.                                                               |
+| `--reasoning-effort`      | `OSS_PR_REVIEWER_REASONING_EFFORT`      | Omitted by default. Compatible only. Use `none`, `minimal`, `low`, `medium`, `high`, `xhigh` or `max`.    |
 | `--temperature`           | `OSS_PR_REVIEWER_TEMPERATURE`           | `omit` by default. Use `0` when supported.                                                                |
 
-The base URL, authentication mode, token parameter and temperature apply only to compatible endpoints. This adapter appends `/chat/completions` to the API root, preserving path prefixes. Use HTTPS without user information, query or fragment. HTTP is accepted on `localhost`, `127.0.0.1` and `[::1]` only. Configure the final URL directly. The reviewer does not follow redirects.
+The base URL, authentication mode, token parameter, reasoning effort and temperature apply only to compatible endpoints. This adapter appends `/chat/completions` to the API root, preserving path prefixes. Use HTTPS without user information, query or fragment. HTTP is accepted on `localhost`, `127.0.0.1` and `[::1]` only. Configure the final URL directly. The reviewer does not follow redirects.
 
 For a local server without authentication, set `LOCAL_MODEL` to an installed model ID and run
 
@@ -86,11 +87,13 @@ Compatible endpoints must accept system and user messages, the selected output-t
 
 The compatible adapter can request `--response-format json-schema` on endpoints supporting strict Chat Completions schemas. The request uses a closed object schema with every finding field required and a nullable line number. Local validation checks positive lines and nonempty text. An unsupported format fails without a second request in a different mode. The default remains `json-object`.
 
-Use decimal integers for the three request limits. Output caps can include reasoning tokens. They apply independently of the repository's character budgets. See [runtime reliability](runtime-reliability.md) for metrics and partial results.
+Use decimal integers for the three request limits. Output caps apply independently of the repository's character budgets. Some routes count reasoning and final JSON against the same cap. Compare `usage.reasoningTokens` with `usage.outputTokens` in `--metrics` when a batch ends with `output_truncated`. A missing counter means usage is unknown.
+
+The compatible adapter sends `reasoning_effort` only when configured. Check which levels the selected route accepts. A model may support reasoning without allowing the client to disable it. Request `none` to disable reasoning where supported, or try `low` and compare the results. If the endpoint rejects the setting, the reviewer does not retry with a different effort. See [runtime reliability](runtime-reliability.md) for metrics and partial results.
 
 ## Anthropic Messages
 
-**Experimental in 0.6.0.** Automated tests use fixtures. Live Anthropic verification is pending.
+**Experimental in 0.7.0.** Automated tests use fixtures. Live Anthropic verification is pending.
 
 Choose `--provider anthropic` and specify `--model`. Use a dedicated `ANTHROPIC_API_KEY`. The adapter posts to `https://api.anthropic.com/v1/messages` with the API key in `x-api-key` and `anthropic-version: 2026-10-21`. It rejects gateway options and ignores SDK endpoint overrides. See the [Messages API](https://platform.claude.com/docs/en/api/messages/create).
 

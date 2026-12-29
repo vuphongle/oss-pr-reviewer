@@ -137,12 +137,15 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       'local/id',
       '--response-format',
       'prompt',
+      '--reasoning-effort',
+      'none',
       '--output-format',
       'json',
     ],
-    {},
+    { OSS_PR_REVIEWER_REASONING_EFFORT: 'high' },
   );
   assert.equal(JSON.parse(local.stdout).result.summary, 'Local E2E result');
+  assert.equal(requests[1].body.reasoning_effort, 'none');
   assert.equal(requests[1].body.response_format, undefined);
   assert.equal(requests[1].body.model, 'local/id');
   const settings = {
@@ -150,6 +153,7 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
     OSS_PR_REVIEWER_BASE_URL: root + '/gateway',
     OSS_PR_REVIEWER_MODEL: 'custom',
     OSS_PR_REVIEWER_API_KEY: 'gateway-key',
+    OSS_PR_REVIEWER_REASONING_EFFORT: 'low',
   };
   const gateway = await cli(
     [
@@ -177,6 +181,7 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
   });
   assert.doesNotMatch(gateway.stderr, /syntheticPatch|secret-text|gateway-key|Local E2E/);
   assert.equal(requests[2].body.max_tokens, 8192);
+  assert.equal(requests[2].body.reasoning_effort, 'low');
   const format = requests[2].body.response_format;
   assert.equal(format.type, 'json_schema');
   assert.equal(format.json_schema.strict, true);
@@ -208,6 +213,7 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
       'base-url': root + '/gateway',
       model: 'custom',
       'token-parameter': 'max_completion_tokens',
+      'reasoning-effort': 'medium',
       'max-completion-tokens': '6144',
       'timeout-ms': '8000',
       'max-retries': '0',
@@ -250,6 +256,7 @@ test('compiled CLI and composite Action review the same synthetic PR', async (t)
   });
   assert.equal(native.stdout, legacy.stdout);
   assert.equal(requests[4].body.max_completion_tokens, 6144);
+  assert.equal(requests[4].body.reasoning_effort, 'medium');
   assert.deepEqual(requests[4].body.response_format, format);
   assert.equal(requests[0].body.model, requests[3].body.model);
   await assert.rejects(
