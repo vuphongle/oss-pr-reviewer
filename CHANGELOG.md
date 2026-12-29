@@ -3,6 +3,7 @@
 ## 0.7.0
 
 - Optionally set `reasoning_effort` for OpenAI-compatible Chat Completions from the CLI, environment or GitHub Action. Existing requests keep the gateway default.
+- Replayed [14 public PRs](examples/evaluation/reliability/reasoning.md) with per-batch validation and reasoning counts on three compatible model routes.
 
 ## 0.6.0
 

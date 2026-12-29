@@ -78,9 +78,11 @@ node dist/cli/index.js review --repo owner/repository --pr 123 \
 
 `--batch-context` adds a short list of eligible paths from other batches. Review still stops on failure by default. Use `--allow-partial` to retain successful batches after [recoverable failures](docs/runtime-reliability.md#partial-reviews). Check the warning and skipped files before relying on an incomplete report. An output cap applies to each request. Larger limits and additional attempts can increase cost.
 
-If reasoning consumes the output budget, check `usage.reasoningTokens` in the metrics. On compatible routes that support it, try [`--reasoning-effort low`](docs/configuration.md#provider-settings) and compare completion and finding quality on the same PR.
+If reasoning consumes the output budget, check `usage.reasoningTokens` in the metrics. For compatible routes, compare the default with a [supported reasoning level](docs/configuration.md#provider-settings) on the same PR before changing a workflow. Setting `--reasoning-effort low` can enable reasoning on a route that skips it by default.
 
 ### Model comparison
+
+The [v0.7.0 replay](examples/evaluation/reliability/reasoning.md) compares default and explicit reasoning settings for DeepSeek and Qwen and checks Sonnet JSON output on the same 14 PRs.
 
 #### v0.6.0 delivery on 14 public PRs
 

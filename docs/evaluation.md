@@ -6,7 +6,7 @@ See the [historical PR quality set](../examples/evaluation/history/README.md) fo
 
 The [numbered diff study](../examples/evaluation/localization/run-01/README.md) separates diagnosis from file and line accuracy on two public projects. The [TokenEase comparison](../examples/evaluation/tokenease/README.md) tracks completion, diagnosis, latency and estimated cost across 14 public PRs, including multi-batch reviews. Use fresh cases for future independent comparisons.
 
-The [v0.6.0 reliability study](../examples/evaluation/reliability/README.md) includes an offline comparison and a separate opt-in runner for controlled source and test variants.
+The [v0.7.0 reasoning replay](../examples/evaluation/reliability/reasoning.md) records per-batch completion, JSON validation and reasoning usage. The [v0.6.0 reliability study](../examples/evaluation/reliability/README.md) includes an offline comparison and a separate opt-in runner for controlled source and test variants.
 
 ## Run the synthetic starter
 
